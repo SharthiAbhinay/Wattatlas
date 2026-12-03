@@ -71,3 +71,8 @@
     padding: var(--space-4);
   }
 }
+
+/* Focus moves here on page changes; the outline would frame the whole page. */
+.app-main:focus {
+  outline: none;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
@@ -26,6 +27,7 @@ import { useApiData } from "../../lib/useApiData.js";
 import TrendChart from "../TrendChart/TrendChart.jsx";
 import "./ComparisonEditor.css";
 
+// Same limits as LIMITS in server/lib/validation.js; change both together.
 const MAX_STATES = 4;
 const NAME_MAX = 80;
 const NOTES_MAX = 2000;
@@ -88,6 +90,8 @@ function ComparisonEditor() {
   const [loaded, setLoaded] = useState(isNew);
   const [errors, setErrors] = useState([]);
   const [saving, setSaving] = useState(false);
+  const location = useLocation();
+  const [notice, setNotice] = useState(location.state?.message ?? null);
   const [toAdd, setToAdd] = useState("");
   const [chartField, setChartField] = useState("perCapita");
 
@@ -140,8 +144,14 @@ function ComparisonEditor() {
     [preview.data, form.states, chart.field]
   );
 
+  // A message passed along after saving a new comparison.
+  useEffect(() => {
+    if (location.state?.message) setNotice(location.state.message);
+  }, [location.state]);
+
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+    setNotice(null);
   }
 
   function addState() {
@@ -162,13 +172,18 @@ function ComparisonEditor() {
     setSaving(true);
     setErrors([]);
     try {
-      if (isNew) await createComparison(form);
-      else await updateComparison(id, form);
-      navigate("/comparisons", {
-        state: {
-          message: isNew ? `Saved “${form.name.trim()}”.` : "Changes saved.",
-        },
-      });
+      // Stay on the results after saving, so people can keep comparing.
+      if (isNew) {
+        const { comparison } = await createComparison(form);
+        navigate(`/comparisons/${comparison.id}`, {
+          replace: true,
+          state: { message: `Saved “${form.name.trim()}”.` },
+        });
+      } else {
+        await updateComparison(id, form);
+        setNotice("Changes saved.");
+      }
+      setSaving(false);
     } catch (err) {
       setErrors(err.details ?? [err.message]);
       setSaving(false);
@@ -213,7 +228,12 @@ function ComparisonEditor() {
         <h1>{isNew ? "New comparison" : "Edit comparison"}</h1>
 
         <div className="field">
-          <label htmlFor="comparison-name">Name</label>
+          <label htmlFor="comparison-name">
+            Comparison name{" "}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
+          </label>
           <input
             id="comparison-name"
             value={form.name}
@@ -221,7 +241,11 @@ function ComparisonEditor() {
             placeholder="Where to move for the new job"
             onChange={(event) => update("name", event.target.value)}
             required
+            aria-describedby="comparison-name-hint"
           />
+          <p className="field-hint" id="comparison-name-hint">
+            Required. For example, &ldquo;Moving options&rdquo;.
+          </p>
         </div>
 
         <fieldset className="comparison-states">
@@ -308,6 +332,10 @@ function ComparisonEditor() {
             ))}
           </ul>
         )}
+
+        <p className="comparison-status" role="status">
+          {notice}
+        </p>
 
         <div className="comparison-form-actions">
           <button

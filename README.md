@@ -53,7 +53,7 @@ Our project presentation: [view on Google Slides](https://docs.google.com/presen
 ## Design
 
 **Color:** a cool grey-blue background with deep slate text. Amber, like a light bulb filament, marks the selected state and keyboard focus. Usage maps use a yellow-to-brown scale and prices a purple-blue one, both from ColorBrewer, and chart lines use the Okabe-Ito colors so they stay distinct for color-blind readers.
-**Type:** Public Sans, the typeface of the US Web Design System, chosen because all the data comes from US government sources. Figures use tabular numerals so columns line up.
+**Type:** Playfair Display for page and section titles, paired with DM Sans for body text, labels and figures. The high-contrast serif against the clean geometric sans gives clear typographic contrast: the titles read like an editorial data story, while DM Sans stays easy to read at small sizes in tables, charts and forms.
 **Signature detail:** a state's use per person is shown on dark digit wheels, like an electric meter.
 **Accessibility:** every action is a real button or link, every input has a label, messages use `role="alert"`, each page has one main heading, and a state picker beside the map does everything clicking the map does.
 
@@ -246,6 +246,7 @@ Prompts used:
 ### Emily Huang
 
 Tool: Claude by Antropic, model Opus 5.5
+
 - "Write a quick documentation on what is present in this code base and the funtion of each file. Keep it short."
 - "What are the steps I would take to include utility company data into a code project? No code."
 - "Which of these excel files from EIA are relevant to calculating the average monthly bill, average annual bill, average price, and average usage?"

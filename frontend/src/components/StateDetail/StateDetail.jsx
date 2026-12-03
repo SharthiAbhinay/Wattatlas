@@ -22,19 +22,19 @@ import "./StateDetail.css";
 
 const CITY_PAGE = 10;
 const CITY_MAX = 100;
-const MONTH_INITIALS = [
-  "J",
-  "F",
-  "M",
-  "A",
-  "M",
-  "J",
-  "J",
-  "A",
-  "S",
-  "O",
-  "N",
-  "D",
+const MONTH_LABELS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 const SECTOR_LINES = [
   { id: "ALL", label: "All sectors" },
@@ -51,6 +51,13 @@ function compareToNational(value, national) {
     return `About the same as the US average of ${formatKWh(national)}.`;
   }
   return `${Math.abs(percent)}% ${percent > 0 ? "above" : "below"} the US average of ${formatKWh(national)}.`;
+}
+
+// "2026-08" -> "August 2026"
+function monthYear(period) {
+  if (!period) return "";
+  const [year, month] = period.split("-");
+  return `${monthName(Number(month))} ${year}`;
 }
 
 function StateDetail({ abbr, onClose }) {
@@ -175,6 +182,23 @@ function StateDetail({ abbr, onClose }) {
         </div>
       </header>
 
+      <nav className="state-jump" aria-label={`Sections about ${detail.name}`}>
+        <ul>
+          <li>
+            <a href="#drivers-title">Drivers</a>
+          </li>
+          <li>
+            <a href="#trend-title">Over the years</a>
+          </li>
+          <li>
+            <a href="#forecast-title">Forecast</a>
+          </li>
+          <li>
+            <a href="#cities-title">Cities</a>
+          </li>
+        </ul>
+      </nav>
+
       {Number.isFinite(summary.perCapita) && (
         <section className="state-readout" aria-label="Use per person">
           {/* Each digit sits on its own dark wheel, like an electric meter. */}
@@ -220,7 +244,7 @@ function StateDetail({ abbr, onClose }) {
             <dt>Use per person rank</dt>
             <dd>
               {formatOrdinal(summary.rank.perCapita)} highest of{" "}
-              {summary.statesRanked}
+              {summary.statesRanked} (1st uses the most per person)
             </dd>
           </div>
         )}
@@ -276,30 +300,61 @@ function StateDetail({ abbr, onClose }) {
         </ul>
 
         {detail.seasonality && (
-          <figure className="season">
-            <div
-              className="season-bars"
-              role="img"
-              aria-label={`Daily use by month compared with an average day. Highest in ${monthName(detail.seasonality.peakMonth)}.`}
-            >
-              {detail.seasonality.index.map((value, i) => (
-                <span key={i} className="season-bar">
-                  <span
-                    className={`season-bar-fill${value >= 1 ? " is-above" : ""}`}
-                    style={{ height: `${(value / seasonMax) * 100}%` }}
-                  />
-                  <span className="season-bar-label" aria-hidden="true">
-                    {MONTH_INITIALS[i]}
+          <>
+            <figure className="season">
+              <div
+                className="season-bars"
+                role="img"
+                aria-label={`Daily use by month compared with an average day. Highest in ${monthName(detail.seasonality.peakMonth)}.`}
+              >
+                {detail.seasonality.index.map((value, i) => (
+                  <span key={i} className="season-bar">
+                    <span
+                      className={`season-bar-fill${value >= 1 ? " is-above" : ""}`}
+                      style={{ height: `${(value / seasonMax) * 100}%` }}
+                    />
+                    <span className="season-bar-label" aria-hidden="true">
+                      {MONTH_LABELS[i]}
+                    </span>
                   </span>
-                </span>
-              ))}
-            </div>
-            <figcaption>
-              Use on an average day in each month, averaged over{" "}
-              {detail.seasonality.years} years. Darker bars are above the yearly
-              average.
-            </figcaption>
-          </figure>
+                ))}
+              </div>
+              <figcaption>
+                Use on an average day in each month, averaged over{" "}
+                {detail.seasonality.years} years. Darker bars are above the
+                yearly average.
+              </figcaption>
+            </figure>
+            <details className="season-table">
+              <summary>View as table</summary>
+              <table>
+                <caption className="sr-only">
+                  Daily use by month compared with an average day
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">Compared with an average day</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.seasonality.index.map((value, i) => {
+                    const change = Math.round((value - 1) * 100);
+                    return (
+                      <tr key={i}>
+                        <th scope="row">{monthName(i + 1)}</th>
+                        <td>
+                          {change === 0
+                            ? "About average"
+                            : `${Math.abs(change)}% ${change > 0 ? "above" : "below"}`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </details>
+          </>
         )}
       </section>
 
@@ -338,16 +393,22 @@ function StateDetail({ abbr, onClose }) {
                 `, likely between ${formatNumber(forecast.nextYear.lower)} and ${formatGWh(forecast.nextYear.upper)}`}
               .
             </p>
+            <details className="forecast-method">
+              <summary>How this forecast works</summary>
+              <p>
+                {forecast.method} It uses reported monthly use from{" "}
+                {monthYear(forecast.history[0]?.period)} to{" "}
+                {monthYear(forecast.history.at(-1)?.period)}. The shaded band on
+                the chart is the likely range. It&rsquo;s a simple trend, not an
+                official EIA forecast.
+              </p>
+            </details>
             <TrendChart
               series={forecastSeries}
               xType="month"
               yFormat={formatCompact}
               label={`Monthly electricity use in ${detail.name}, reported and forecast, in GWh`}
             />
-            <p className="state-note">
-              How this works: {forecast.method} It&rsquo;s a simple trend, not
-              an official EIA forecast.
-            </p>
           </>
         )}
       </section>

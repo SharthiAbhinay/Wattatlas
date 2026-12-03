@@ -99,3 +99,26 @@
 .trend-chart-key.is-dashed {
   border-top-style: dashed;
 }
+
+.trend-chart-table {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.trend-chart-table summary {
+  cursor: pointer;
+}
+
+.trend-chart-table table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-chart-table th,
+.trend-chart-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}

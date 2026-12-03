@@ -110,3 +110,16 @@
     padding: var(--space-5) var(--space-4);
   }
 }
+
+.required-mark {
+  font-weight: 700;
+}
+
+.comparison-status {
+  margin: 0 0 var(--space-3);
+  font-weight: 600;
+}
+
+.comparison-status:empty {
+  display: none;
+}

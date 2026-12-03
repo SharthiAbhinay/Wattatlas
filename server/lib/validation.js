@@ -9,6 +9,8 @@ export const LIMITS = {
   usernameMax: 30,
   passwordMin: 8,
   passwordMaxBytes: 72, // bcrypt ignores anything past 72 bytes
+  // The comparison editor (frontend/src/components/ComparisonEditor) repeats
+  // the three comparison limits below; change both together.
   comparisonNameMax: 80,
   comparisonNotesMax: 2000,
   comparisonStatesMax: 4,

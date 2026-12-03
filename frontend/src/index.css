@@ -13,8 +13,8 @@
   --success: #1b6e3a;
   --map-no-data: #dde3e6;
 
-  --font:
-    "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -55,6 +55,13 @@ h4 {
   margin: 0 0 var(--space-3);
   line-height: 1.2;
   font-weight: 700;
+}
+
+/* Playfair Display for page and section titles only; smaller headings,
+   labels and numbers stay in DM Sans, which reads better at small sizes. */
+h1,
+h2 {
+  font-family: var(--font-heading);
 }
 
 h1 {

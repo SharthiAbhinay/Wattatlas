@@ -1,24 +1,40 @@
 import { getDb } from "./db.js";
 
+// Dropping an index that isn't there (or from a collection that doesn't exist
+// yet, as on a fresh database) is fine. Any other error is real, so rethrow it.
+function ignoreMissing(err) {
+  if (
+    err?.codeName === "IndexNotFound" ||
+    err?.codeName === "NamespaceNotFound"
+  ) {
+    return null;
+  }
+  throw err;
+}
+
 // Households used to be keyed by a single userId. Convert those documents to
 // memberIds: [userId] and drop the old unique userId index, which would
 // reject new households that have no userId.
 async function migrateHouseholds(db) {
   const households = db.collection("households");
+  // Drop the old index first: once userId is removed from several households,
+  // they would all count as null on that unique index and clash.
+  await households.dropIndex("userId_1").catch(ignoreMissing);
   await households.updateMany({ userId: { $exists: true } }, [
     { $set: { memberIds: ["$userId"] } },
     { $unset: "userId" },
   ]);
-  await households.dropIndex("userId_1").catch(() => null);
 
   // Bills used to be keyed by userId. Give each one its household and author.
   const bills = db.collection("bills");
-  await bills.dropIndex("userId_1_month_-1").catch(() => null);
+  await bills.dropIndex("userId_1_month_-1").catch(ignoreMissing);
 
   // An earlier version of the household index had no partialFilterExpression.
   // createIndex can't change an existing index's options, so drop that one
   // (only that one) and let ensureIndexes recreate it.
-  const existing = await bills.indexes().catch(() => []);
+  const existing = await bills
+    .indexes()
+    .catch((err) => ignoreMissing(err) ?? []);
   const stale = existing.find(
     (i) => i.name === "householdId_1_month_-1" && !i.partialFilterExpression
   );
