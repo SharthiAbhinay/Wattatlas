@@ -22,8 +22,8 @@ Course page: https://johnguerra.co/classes/webDevelopment_online_fall_2026/
 
 Government agencies publish electricity data in separate tools built for specialists. WattAtlas puts it in one place for the general public: someone relocating can see how much electricity people use in each state, what it costs and who supplies it, and a homeowner can check whether their own bills are normal for their area.
 
-- **US map:** color the states by use per person, total use or average price. Click a state, or pick it from the list, to zoom into its counties.
-- **State detail:** what drives a state's usage (homes, businesses and industry, the season it peaks, home usage and price compared with the US), how it has changed over ten years, a simple forecast for next year, and its cities.
+- **US map:** color the states by use per person, total use or average price, with units on the legend. Click a state, or pick it from the list, to zoom into its counties. A table under the map ranks every state from highest to lowest.
+- **State detail:** what drives a state's usage (homes, businesses and industry, the season it peaks, home usage and price compared with the US), how it has changed over ten years, a simple forecast for next year with an explanation of how it's made, and its cities. Links at the top jump to each section.
 - **State comparisons:** save named comparisons of up to four states with your own notes, then edit or delete them.
 - **My Household:** say where you live and which utility serves you, log your monthly bills (kWh used and amount paid), and see the year's usage and cost month by month.
 - **Utility companies:** see the companies that supply each county, with their customers, average home usage and price per kWh.
@@ -50,12 +50,41 @@ Our project presentation: [view on Google Slides](https://docs.google.com/presen
 
 [design.pdf](design.pdf) covers the project description, user personas, user stories and design mockups.
 
+## What changed in Project 4
+
+We ran a usability study with three participants per team member and changed the app based on what we saw, along with feedback from peer code reviews and the course's design and accessibility requirements.
+
+**Usability fixes**
+
+- **Ranked table under the map.** Participants struggled to find the state that uses the most electricity per person, so **View as table** now lists every state (or county) ranked from highest to lowest, and each state's name zooms in.
+- **Clearer labels.** The legend shows units (kWh per person per year, GWh per year, cents per kWh), a state's rank says that 1st uses the most per person, and the chart of the season names the months.
+- **Less scrolling.** Links at the top of a state's details jump to Drivers, Over the years, Forecast and Cities, and **How this forecast works** sits right under the forecast.
+- **Easier sign-up.** A Show/Hide password button, live checks for the password's length and for matching passwords, specific error messages, and a hint that the username isn't an email address.
+- **Saving keeps your results.** After you save a state comparison, it stays on screen with a "Saved" message, and the comparison name is clearly marked as required.
+- **Legend in view** on shorter laptop screens.
+
+**Accessibility**
+
+- The map, every trend chart and the monthly bars have a **View as table** version, so every value can be read with a keyboard or a screen reader.
+- When you move to another page, keyboard focus moves to the new page's content.
+
+**Design**
+
+- A new type pairing across the whole app: Playfair Display for headings and DM Sans for text.
+- The state meter's shading now comes from the color palette instead of a hard-coded color.
+
+**Code quality and security (from peer reviews)**
+
+- The household data migration drops the old index before converting households, which avoids duplicate-key errors. It now runs once, with `npm run migrate:households`, instead of on every server start, and it ignores only "index not found" errors.
+- One bcrypt cost, set in `server/config/passwords.js`, is used for both password hashes and the login timing guard.
+- Formatting an invalid date no longer throws an error.
+
 ## Design
 
 **Color:** a cool grey-blue background with deep slate text. Amber, like a light bulb filament, marks the selected state and keyboard focus. Usage maps use a yellow-to-brown scale and prices a purple-blue one, both from ColorBrewer, and chart lines use the Okabe-Ito colors so they stay distinct for color-blind readers.
 **Type:** Playfair Display for page and section titles, paired with DM Sans for body text, labels and figures. The high-contrast serif against the clean geometric sans gives clear typographic contrast: the titles read like an editorial data story, while DM Sans stays easy to read at small sizes in tables, charts and forms.
 **Signature detail:** a state's use per person is shown on dark digit wheels, like an electric meter.
-**Accessibility:** every action is a real button or link, every input has a label, messages use `role="alert"`, each page has one main heading, and a state picker beside the map does everything clicking the map does.
+**Accessibility:** every action is a real button or link, every input has a label, messages use `role="alert"`, each page has one main heading, and a state picker beside the map does everything clicking the map does. The map and every chart have a table version, focus moves to the new page's content when you change pages, and form hints update live for screen readers.
 
 ## Tech Stack
 
@@ -94,7 +123,7 @@ City and county figures are model estimates, and the app labels them that way. U
 ├── server/
 │   ├── index.js             # Starts the server
 │   ├── app.js               # Express app: sessions, Passport, API routes, built frontend
-│   ├── config/              # MongoDB connection, session store, Passport, indexes
+│   ├── config/              # MongoDB connection, session store, Passport, indexes, bcrypt cost
 │   ├── middleware/          # requireAuth
 │   ├── models/              # One file per collection
 │   ├── routes/              # Auth, states, places, comparisons, household, bills, utilities
@@ -122,15 +151,15 @@ City and county figures are model estimates, and the app labels them that way. U
 
 ## How the forecast works
 
-For each calendar month, the forecast fits a straight line through that month's usage across the past years (all Januaries, all Februaries and so on) and extends it to next year. That keeps the state's seasonal shape while following its long-term direction. The shaded range is the standard least-squares prediction interval. It's a simple trend, not an official EIA forecast.
+For each calendar month, the forecast fits a straight line through that month's usage across the past years (all Januaries, all Februaries and so on) and extends it to next year. That keeps the state's seasonal shape while following its long-term direction. The shaded range is the standard least-squares prediction interval. It's a simple trend, not an official EIA forecast. In the app, **How this forecast works** under each forecast gives the same explanation, with the months of data it uses.
 
 ## Using WattAtlas
 
-1. On the map, choose what to color the states by: use per person, total use or average price. Hover over a state to see its figure.
-2. Click a state, or choose it under "Zoom to a state". The map zooms into its counties, and the panel on the right explains what drives its usage, shows ten years of history, forecasts next year and lists its cities.
-3. Create an account (top right) to save your own data.
+1. On the map, choose what to color the states by: use per person, total use or average price. Hover over a state to see its figure; the legend shows the units. Under the map, **View as table** lists every state ranked from highest to lowest, and clicking a name zooms in.
+2. Click a state, or choose it under "Zoom to a state". The map zooms into its counties, and the panel on the right explains what drives its usage, shows ten years of history, forecasts next year and lists its cities. Links at the top of the panel jump to each section, and every chart has a **View as table**.
+3. Create an account (top right) to save your own data. **Show** reveals your password as you type, and the form tells you as soon as the two passwords match.
 4. Under **My Household**, pick your state, county and utility, then add each month's bill, and edit or delete it later. The charts show the year's usage and cost, and the list shows the utilities serving your county.
-5. Under **My Comparisons**, compare up to four states or up to four utility companies, add notes, and come back to edit or delete them. You can also start a state comparison from any state on the map.
+5. Under **My Comparisons**, compare up to four states or up to four utility companies, add notes, and come back to edit or delete them. After you save, the comparison stays on screen so you can keep working. You can also start a state comparison from any state on the map.
 
 ## Instructions to Build
 
@@ -230,7 +259,8 @@ Vercel builds the React app and serves it from its CDN. `api/index.js` runs the 
 - **No secrets in the repository.** The MongoDB connection string, the session secret and the EIA API key exist only in `.env` on each developer's computer and in Vercel's environment variables. `.env` is in `.gitignore`, and `.env.example` lists the variable names with no values.
 - **No built-in fallbacks.** The server refuses to start without `MONGODB_URI` and `SESSION_SECRET` rather than falling back to a default value.
 - **No demo accounts.** Neither this README nor any script contains a username or password; every account is created on the sign-up page.
-- **Passwords** are hashed with bcrypt (12 rounds) and never sent back to the browser.
+- **Passwords** are hashed with bcrypt (12 rounds, set once in `server/config/passwords.js`) and never sent back to the browser.
+- **Login gives nothing away.** A wrong username and a wrong password get the same message and take the same time to reject, because the check for an unknown username uses the same bcrypt cost.
 - **Sessions** are stored in MongoDB, and the session cookie is HTTP-only, SameSite=Lax and, in production, Secure.
 - **Private data stays private.** Comparisons, households and bills are always looked up together with the logged-in user, so nobody can read or change another user's data.
 - **Database access.** The app connects as an Atlas database user that only needs read and write access to the `wattatlas` database, with a long random password.
