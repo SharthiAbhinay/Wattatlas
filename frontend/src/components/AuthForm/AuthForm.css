@@ -23,13 +23,3 @@
   margin: var(--space-4) 0 0;
   font-size: var(--text-sm);
 }
-
-.password-field {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.password-field input {
-  flex: 1;
-  min-width: 0;
-}

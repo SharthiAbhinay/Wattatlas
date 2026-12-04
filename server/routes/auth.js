@@ -2,7 +2,6 @@ import bcrypt from "bcrypt";
 import { Router } from "express";
 import passport from "passport";
 import { SESSION_COOKIE_NAME } from "../config/session.js";
-import { BCRYPT_ROUNDS } from "../config/passwords.js";
 import {
   createUser,
   findUserByUsername,
@@ -10,6 +9,7 @@ import {
 } from "../models/users.js";
 import { validateRegistration } from "../lib/validation.js";
 
+const BCRYPT_ROUNDS = 12;
 const USERNAME_TAKEN = "That username is taken. Try another one.";
 
 const router = Router();

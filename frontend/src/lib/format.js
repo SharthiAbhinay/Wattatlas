@@ -80,12 +80,7 @@ export function formatOrdinal(n) {
   return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th"}`;
 }
 
-// An empty or invalid date gives "" instead of throwing a RangeError.
-export function formatDate(value) {
-  if (value == null || value === "") return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : dateFormat.format(date);
-}
+export const formatDate = (value) => dateFormat.format(new Date(value));
 
 export const monthName = (month) =>
   monthFormat.format(new Date(Date.UTC(2000, month - 1, 1)));
@@ -103,7 +98,6 @@ export const METRICS = {
     field: "perCapita",
     label: "Use per person",
     title: "Electricity use per person",
-    unit: "kWh per person per year",
     format: formatKWh,
     tickFormat: formatCompact,
   },
@@ -112,7 +106,6 @@ export const METRICS = {
     field: "sales",
     label: "Total use",
     title: "Total electricity use",
-    unit: "GWh per year",
     format: formatGWh,
     tickFormat: formatCompact,
   },
@@ -121,7 +114,6 @@ export const METRICS = {
     field: "price",
     label: "Average price",
     title: "Average electricity price",
-    unit: "cents per kWh",
     format: formatCents,
     tickFormat: formatCentsShort,
   },
