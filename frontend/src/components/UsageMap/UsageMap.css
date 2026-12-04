@@ -35,6 +35,8 @@
   display: block;
   width: 100%;
   height: auto;
+  /* On short screens the map would push its legend out of view. */
+  max-height: max(18rem, calc(100vh - 22rem));
 }
 
 .map-background {
@@ -102,4 +104,32 @@
   .usage-map {
     padding: var(--space-4);
   }
+}
+
+.usage-map-table {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.usage-map-table summary {
+  cursor: pointer;
+}
+
+.usage-map-table table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-map-table th,
+.usage-map-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.usage-map-table p {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
 }

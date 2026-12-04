@@ -14,6 +14,9 @@ function AuthForm({ mode, onAuth }) {
   const [values, setValues] = useState(EMPTY);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const passwordType = showPassword ? "text" : "password";
+  const shortBy = Math.max(0, 8 - values.password.length);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -23,9 +26,19 @@ function AuthForm({ mode, onAuth }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
-    if (isRegister && values.password !== values.confirm) {
-      setError("The two passwords don't match.");
-      return;
+    if (isRegister) {
+      if (values.username.trim().length < 3) {
+        setError("Your username needs at least 3 characters.");
+        return;
+      }
+      if (values.password.length < 8) {
+        setError("Your password needs at least 8 characters.");
+        return;
+      }
+      if (values.password !== values.confirm) {
+        setError("The two passwords don't match.");
+        return;
+      }
     }
     setSubmitting(true);
     try {
@@ -78,27 +91,45 @@ function AuthForm({ mode, onAuth }) {
           />
           {isRegister && (
             <p className="field-hint" id="auth-username-hint">
-              3 to 30 letters, numbers, dots, dashes or underscores.
+              Pick a name, not your email: 3 to 30 letters, numbers, dots,
+              dashes or underscores.
             </p>
           )}
         </div>
 
         <div className="field">
           <label htmlFor="auth-password">Password</label>
-          <input
-            id="auth-password"
-            name="password"
-            type="password"
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            required
-            minLength={isRegister ? 8 : undefined}
-            value={values.password}
-            onChange={handleChange}
-            aria-describedby={isRegister ? "auth-password-hint" : undefined}
-          />
+          <div className="password-field">
+            <input
+              id="auth-password"
+              name="password"
+              type={passwordType}
+              autoComplete={isRegister ? "new-password" : "current-password"}
+              required
+              minLength={isRegister ? 8 : undefined}
+              value={values.password}
+              onChange={handleChange}
+              aria-describedby={isRegister ? "auth-password-hint" : undefined}
+            />
+            <button
+              type="button"
+              className="button"
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((shown) => !shown)}
+            >
+              {showPassword ? "Hide" : "Show"}
+              <span className="sr-only"> password</span>
+            </button>
+          </div>
           {isRegister && (
-            <p className="field-hint" id="auth-password-hint">
-              At least 8 characters.
+            <p
+              className="field-hint"
+              id="auth-password-hint"
+              aria-live="polite"
+            >
+              {values.password && shortBy > 0
+                ? `${shortBy} more character${shortBy === 1 ? "" : "s"} needed (at least 8).`
+                : "At least 8 characters."}
             </p>
           )}
         </div>
@@ -109,12 +140,23 @@ function AuthForm({ mode, onAuth }) {
             <input
               id="auth-confirm"
               name="confirm"
-              type="password"
+              type={passwordType}
               autoComplete="new-password"
               required
               value={values.confirm}
               onChange={handleChange}
+              aria-describedby="auth-confirm-hint"
+              aria-invalid={
+                values.confirm !== "" && values.confirm !== values.password
+              }
             />
+            <p className="field-hint" id="auth-confirm-hint" aria-live="polite">
+              {values.confirm === ""
+                ? ""
+                : values.confirm === values.password
+                  ? "\u2713 The passwords match."
+                  : "The passwords don\u2019t match yet."}
+            </p>
           </div>
         )}
 

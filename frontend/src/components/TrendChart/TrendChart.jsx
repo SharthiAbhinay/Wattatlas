@@ -1,6 +1,6 @@
 import * as d3 from "d3";
 import PropTypes from "prop-types";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./TrendChart.css";
 
 const MARGIN = { top: 12, right: 14, bottom: 28, left: 54 };
@@ -21,6 +21,28 @@ function TrendChart({
   const svgRef = useRef(null);
   const tipRef = useRef(null);
   const [width, setWidth] = useState(0);
+
+  // Every year (or month) in any series, for the table version of the chart.
+  const tableRows = useMemo(() => {
+    const xs = new Map();
+    for (const s of series) {
+      for (const p of s.points) if (Number.isFinite(p.y)) xs.set(+p.x, p.x);
+    }
+    return [...xs.entries()].sort((a, b) => a[0] - b[0]);
+  }, [series]);
+  const formatX = (value) =>
+    xType === "month" ? monthLabel(new Date(+value)) : String(+value);
+  function cellFor(s, key) {
+    const point = s.points.find((p) => +p.x === key && Number.isFinite(p.y));
+    if (!point) return "\u2013";
+    const band = s.band?.find(
+      (b) =>
+        +b.x === key && Number.isFinite(b.lower) && Number.isFinite(b.upper)
+    );
+    return band
+      ? `${yFormat(point.y)} (likely ${yFormat(band.lower)} to ${yFormat(band.upper)})`
+      : yFormat(point.y);
+  }
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) =>
@@ -210,6 +232,32 @@ function TrendChart({
           </li>
         ))}
       </ul>
+      <details className="trend-chart-table">
+        <summary>View as table</summary>
+        <table>
+          <caption className="sr-only">{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{xType === "month" ? "Month" : "Year"}</th>
+              {series.map((s) => (
+                <th scope="col" key={s.id}>
+                  {s.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tableRows.map(([key, value]) => (
+              <tr key={key}>
+                <th scope="row">{formatX(value)}</th>
+                {series.map((s) => (
+                  <td key={s.id}>{cellFor(s, key)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </figure>
   );
 }
