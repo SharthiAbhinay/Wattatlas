@@ -99,7 +99,7 @@ City and county figures are model estimates, and the app labels them that way. U
 │   ├── models/              # One file per collection
 │   ├── routes/              # Auth, states, places, comparisons, household, bills, utilities
 │   ├── lib/                 # State list, input checks, CSV parser, state figures, forecast
-│   └── scripts/             # npm run seed:states, seed:places and seed:utilities
+│   └── scripts/             # npm run seed:states, seed:places, seed:utilities and migrate:households
 ├── frontend/
 │   ├── package.json         # Frontend dependencies
 │   ├── vite.config.js       # Dev server forwards /api to Express
@@ -181,6 +181,12 @@ npm run seed:places -- --type county --file data/raw/counties.csv
 
 ```
 npm run seed:utilities -- --year 2024
+```
+
+**Upgrading an older database?** If yours was created before households could have several members, run this once to convert old households and bills. It is safe to run again:
+
+```
+npm run migrate:households
 ```
 
 ### 4. Start the app
