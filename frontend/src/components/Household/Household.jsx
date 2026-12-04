@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   addBill,
   deleteBill,
@@ -216,16 +217,18 @@ export default function Household() {
         <strong>{formatMonth(bill.month)}</strong>
         <span>{bill.kwh} kWh</span>
         <span>${bill.cost}</span>
-        <button type="button" onClick={() => startEdit(bill)}>
-          Edit
-        </button>
-        <button
-          type="button"
-          onClick={() => handleDelete(bill)}
-          aria-label={`Delete the ${formatMonth(bill.month)} bill`}
-        >
-          Delete
-        </button>
+        <div className="bill-actions">
+          <button type="button" onClick={() => startEdit(bill)}>
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDelete(bill)}
+            aria-label={`Delete the ${formatMonth(bill.month)} bill`}
+          >
+            Delete
+          </button>
+        </div>
       </li>
     );
   }
@@ -318,10 +321,18 @@ export default function Household() {
       <section>
         <h1>Your Household</h1>
         <div className="household-summary">
-          <p>
-            {household.county}, {household.state}
-          </p>
-          <p>Utility: {household.utilityName ?? "Not chosen"}</p>
+          <div className="summary-item">
+            <span className="summary-label">County</span>
+            <span className="summary-value">
+              {household.county}, {household.state}
+            </span>
+          </div>
+          <div className="summary-item">
+            <span className="summary-label">Utility</span>
+            <span className="summary-value">
+              {household.utilityName ?? "Not chosen"}
+            </span>
+          </div>
           <button type="button" onClick={() => setEditingHousehold(true)}>
             Edit location and utility
           </button>
@@ -397,6 +408,9 @@ export default function Household() {
           Utilities serving {household.county}, {household.state}
         </h2>
         <div className="household-card">
+          <Link to="/utility-comparisons/new" className="compare-utilities-btn">
+            Compare utilities
+          </Link>
           {utilities.loading && <p role="status">Loading utilities…</p>}
           {utilities.error && <p role="alert">{utilities.error.message}</p>}
           {utilities.data && utilities.data.items.length === 0 && (
@@ -405,8 +419,20 @@ export default function Household() {
           {utilities.data && utilities.data.items.length > 0 && (
             <ul className="bill-history utility-list">
               {utilities.data.items.map((u) => (
-                <li key={u.utilityId} className="bill-card utility-card">
-                  <strong>{u.name}</strong>
+                <li
+                  key={u.utilityId}
+                  className={`bill-card utility-card${
+                    u.utilityId === household.utilityId
+                      ? " utility-card--yours"
+                      : ""
+                  }`}
+                >
+                  <strong>
+                    {u.name}
+                    {u.utilityId === household.utilityId && (
+                      <span className="utility-badge">Your utility</span>
+                    )}
+                  </strong>
                   {u.customers === null ? (
                     <span>No figures reported</span>
                   ) : (
