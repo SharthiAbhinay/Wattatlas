@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   Navigate,
@@ -30,17 +30,6 @@ function App() {
   // and the browser's Back button zooms back out.
   const stateParam = (params.get("state") ?? "").toUpperCase();
   const selectedAbbr = /^[A-Z]{2}$/.test(stateParam) ? stateParam : null;
-
-  // When the page changes, move focus to the main content, so keyboard and
-  // screen reader users start at the new page rather than the old link.
-  const firstPage = useRef(true);
-  useEffect(() => {
-    if (firstPage.current) {
-      firstPage.current = false;
-      return;
-    }
-    document.getElementById("main")?.focus();
-  }, [location.pathname]);
 
   useEffect(() => {
     getCurrentUser()
@@ -111,7 +100,7 @@ function App() {
         Skip to content
       </a>
       <NavBar user={user} onLogOut={handleLogOut} />
-      <main id="main" className="app-main" tabIndex={-1}>
+      <main id="main" className="app-main">
         <Routes>
           <Route path="/" element={mapPage} />
           <Route path="/login" element={authPage("login")} />

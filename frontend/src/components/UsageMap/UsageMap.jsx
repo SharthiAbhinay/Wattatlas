@@ -96,25 +96,6 @@ function UsageMap({ selectedAbbr, onSelectState }) {
   );
   const showingCounties = Boolean(selected && countyScale);
 
-  // The table version of the map: the same values, largest first, so they
-  // can be read with a keyboard or a screen reader.
-  const tableRows = useMemo(() => {
-    const rows = showingCounties
-      ? countyRows.map((c) => ({
-          key: c.fips,
-          name: c.name,
-          value: countyValues.get(c.fips),
-        }))
-      : states.map((s) => ({
-          key: s.abbr,
-          name: s.name,
-          value: s[stateField],
-          abbr: s.abbr,
-        }));
-    const rank = (v) => (Number.isFinite(v) ? v : -Infinity);
-    return rows.sort((a, b) => rank(b.value) - rank(a.value));
-  }, [showingCounties, countyRows, countyValues, states, stateField]);
-
   useEffect(() => {
     latest.current = {
       select(fips) {
@@ -338,56 +319,12 @@ function UsageMap({ selectedAbbr, onSelectState }) {
         <figcaption>
           <MapLegend
             scale={showingCounties ? countyScale : stateScale}
-            title={`${metricInfo.label} by ${showingCounties ? "county" : "state"}, in ${metricInfo.unit}`}
+            title={`${metricInfo.label} by ${showingCounties ? "county" : "state"}`}
             tickFormat={metricInfo.tickFormat}
             note={legendNote}
           />
         </figcaption>
       </figure>
-
-      {tableRows.length > 0 && (
-        <details className="usage-map-table">
-          <summary>View as table</summary>
-          {!showingCounties && <p>Select a state&rsquo;s name to zoom in.</p>}
-          <table>
-            <caption className="sr-only">
-              {`${metricInfo.label} by ${showingCounties ? "county" : "state"}, ranked highest to lowest`}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Rank</th>
-                <th scope="col">{showingCounties ? "County" : "State"}</th>
-                <th scope="col">
-                  {showingCounties
-                    ? `${metricInfo.label} (estimate)`
-                    : metricInfo.label}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {tableRows.map((row, index) => (
-                <tr key={row.key}>
-                  <td>{Number.isFinite(row.value) ? index + 1 : "\u2013"}</td>
-                  <th scope="row">
-                    {row.abbr ? (
-                      <button
-                        type="button"
-                        className="link-button"
-                        onClick={() => onSelectState(row.abbr)}
-                      >
-                        {row.name}
-                      </button>
-                    ) : (
-                      row.name
-                    )}
-                  </th>
-                  <td>{metricInfo.format(row.value)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      )}
     </section>
   );
 }

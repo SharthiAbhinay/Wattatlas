@@ -39,10 +39,10 @@
   border-radius: 3px;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--ink) 60%, black) 0%,
+    #0b1620 0%,
     var(--ink) 22%,
     var(--ink) 78%,
-    color-mix(in srgb, var(--ink) 60%, black) 100%
+    #0b1620 100%
   );
   color: var(--surface);
   text-align: center;
@@ -229,51 +229,4 @@
 
 .city-table .numeric {
   text-align: right;
-}
-
-.season-table {
-  margin-top: var(--space-4);
-  font-size: var(--text-sm);
-}
-
-.season-table summary {
-  cursor: pointer;
-}
-
-.season-table table {
-  width: 100%;
-  margin-top: var(--space-2);
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.season-table th,
-.season-table td {
-  padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--rule);
-  text-align: left;
-}
-
-.state-jump ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-
-.forecast-method {
-  margin: var(--space-2) 0 var(--space-3);
-  font-size: var(--text-sm);
-}
-
-.forecast-method summary {
-  cursor: pointer;
-}
-
-.forecast-method p {
-  margin: var(--space-2) 0 0;
-  color: var(--ink-muted);
 }
