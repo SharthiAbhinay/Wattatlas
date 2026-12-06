@@ -44,7 +44,9 @@ Our narrated walkthrough: [watch on YouTube](https://youtu.be/uTkGIAYkuFI)
 
 ## Presentation Slides
 
-Our project presentation: [view on Google Slides](https://docs.google.com/presentation/d/1DJTXsuCEUbzI2O_3V0Z_Tyu2axc9_q32dTd_eK-1Tz8/edit?usp=sharing)
+Our project presentation: [view on Google Slides](https://docs.google.com/presentation/d/1LxUpPn6inBxBJ7W6HF0BIIWSzg2o4u3eKJDzCCmHYBw/edit?usp=sharing)
+
+Our earlier Project 3 presentation is [also on Google Slides](https://docs.google.com/presentation/d/1DJTXsuCEUbzI2O_3V0Z_Tyu2axc9_q32dTd_eK-1Tz8/edit?usp=sharing).
 
 ## Design Document
 
@@ -52,10 +54,7 @@ Our project presentation: [view on Google Slides](https://docs.google.com/presen
 
 ## Usability Study
 
-We tested WattAtlas with six people, three per team member. Each participant tried six tasks while thinking aloud and then rated each task; our report lists the tasks, every participant's answers and ratings, and the prioritized changes we made.
-
-- Sharthi's sessions: [participant 1](https://youtu.be/ISR3OQvjrUo), [participant 2](https://youtu.be/42_VOPCQgs0), [participant 3](https://youtu.be/Krtii8r_0ac)
-- Emily's sessions: [recordings folder](https://drive.google.com/drive/folders/1OCPrLvgmZ-GKkMvpWPe3-bc2S24TnsUh?usp=sharing)
+We tested WattAtlas with six people, three per team member. Each participant tried six tasks while thinking aloud and then rated each task. [usability-summary.pdf](usability-summary.pdf) summarizes the method, the participants (by number only), their ratings, what we observed and what we changed. The full reports and the session recordings were submitted to the course staff separately and aren't shared publicly, to protect our participants' privacy.
 
 ## What changed in Project 4
 
