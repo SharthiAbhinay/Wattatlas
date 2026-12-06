@@ -46,8 +46,6 @@ Our narrated walkthrough: [watch on YouTube](https://youtu.be/uTkGIAYkuFI)
 
 Our project presentation: [view on Google Slides](https://docs.google.com/presentation/d/1LxUpPn6inBxBJ7W6HF0BIIWSzg2o4u3eKJDzCCmHYBw/edit?usp=sharing)
 
-Our earlier Project 3 presentation is [also on Google Slides](https://docs.google.com/presentation/d/1DJTXsuCEUbzI2O_3V0Z_Tyu2axc9_q32dTd_eK-1Tz8/edit?usp=sharing).
-
 ## Design Document
 
 [design.pdf](design.pdf) covers the project description, user personas, user stories, work division, tech stack and design mockups.
