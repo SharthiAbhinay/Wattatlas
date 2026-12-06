@@ -202,10 +202,10 @@ function StateDetail({ abbr, onClose }) {
       {Number.isFinite(summary.perCapita) && (
         <section className="state-readout" aria-label="Use per person">
           {/* Each digit sits on its own dark wheel, like an electric meter. */}
-          <p
-            className="meter"
-            aria-label={`${meterText} kilowatt-hours per person`}
-          >
+          <p className="meter">
+            <span className="sr-only">
+              {meterText} kilowatt-hours per person
+            </span>
             {[...meterText].map((char, i) =>
               char === "," ? (
                 <span key={i} className="meter-separator" aria-hidden="true" />
