@@ -18,17 +18,6 @@
 .bill-form button {
   align-self: flex-start;
   margin-top: 0.4rem;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid #7aa9d1;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #00446b;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.bill-form button:hover:not(:disabled) {
-  background-color: #f2f7fc;
 }
 
 .bill-form .bill-remove {
@@ -51,7 +40,7 @@
 }
 
 .bill-message {
-  color: #1a7f4b;
+  color: var(--success);
 }
 
 .bill-date-row {

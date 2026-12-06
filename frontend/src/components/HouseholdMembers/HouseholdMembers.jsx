@@ -43,11 +43,11 @@ export function JoinHouseholdForm({ confirmReplace, onJoined, onCancel }) {
         autoComplete="off"
         required
       />
-      <button type="submit" disabled={busy}>
+      <button type="submit" className="button button-primary" disabled={busy}>
         {busy ? "Joining…" : "Join"}
       </button>
       {onCancel && (
-        <button type="button" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           Cancel
         </button>
       )}
@@ -115,11 +115,16 @@ export default function HouseholdMembers({ onJoined }) {
           ))}
         </ul>
         <div className="members-actions">
-          <button type="button" onClick={handleAdd}>
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={handleAdd}
+          >
             Add member
           </button>
           <button
             type="button"
+            className="button"
             onClick={() => {
               setInvite(null);
               setJoining((open) => !open);
@@ -136,10 +141,14 @@ export default function HouseholdMembers({ onJoined }) {
           Give this code to the new member:{" "}
           <strong className="invite-code">{invite.code}</strong>. It works once
           and expires {expiryText(invite.expiresAt)}.{" "}
-          <button type="button" onClick={handleCopy}>
+          <button type="button" className="button" onClick={handleCopy}>
             {copied ? "Copied" : "Copy"}
           </button>{" "}
-          <button type="button" onClick={() => setInvite(null)}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => setInvite(null)}
+          >
             Done
           </button>
         </p>

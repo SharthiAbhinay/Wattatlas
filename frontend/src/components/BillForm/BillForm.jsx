@@ -144,7 +144,7 @@ export default function BillForm({ bills, currentMonth, onSaved, onRemoved }) {
         onChange={(e) => setCost(e.target.value)}
         required
       />
-      <button type="submit" disabled={busy}>
+      <button type="submit" className="button button-primary" disabled={busy}>
         {busy ? "Saving…" : existing ? "Update bill" : "Save bill"}
       </button>
       {existing && (

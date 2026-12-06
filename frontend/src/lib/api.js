@@ -66,11 +66,6 @@ export const addBill = (bill) =>
   apiFetch("/api/bills", { method: "POST", body: bill });
 export const deleteBill = (id) =>
   apiFetch(`/api/bills/${encodeURIComponent(id)}`, { method: "DELETE" });
-export const updateBill = (id, bill) =>
-  apiFetch(`/api/bills/${encodeURIComponent(id)}`, {
-    method: "PUT",
-    body: bill,
-  });
 
 export const getComparison = (id, signal) =>
   apiFetch(`/api/comparisons/${encodeURIComponent(id)}`, { signal });

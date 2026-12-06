@@ -1,9 +1,9 @@
 .household-members {
   box-sizing: border-box;
   padding: 0.6rem 1.25rem;
-  border: 1px solid #d0d0d0;
-  border-radius: 8px;
-  background-color: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background-color: var(--surface);
 }
 
 .members-row {
@@ -18,7 +18,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #00446b;
+  color: var(--ink-muted);
 }
 
 .members-list {
@@ -33,7 +33,7 @@
 .member-chip {
   padding: 0.1rem 0.6rem;
   border-radius: 999px;
-  background-color: #e6f1fa;
+  background-color: var(--ground);
   font-size: var(--text-sm);
 }
 
@@ -47,21 +47,6 @@
   margin-left: auto;
 }
 
-.household-members button {
-  padding: 0.2rem 0.6rem;
-  border: 1px solid #7aa9d1;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #00446b;
-  font-size: var(--text-sm);
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.household-members button:hover:not(:disabled) {
-  background-color: #f2f7fc;
-}
-
 .household-members p {
   margin: 0.4rem 0 0;
   font-size: var(--text-sm);
@@ -72,7 +57,7 @@
 }
 
 .invite-code {
-  color: #1a1a1a;
+  color: var(--ink);
   font-family: ui-monospace, Menlo, Consolas, monospace;
   letter-spacing: 0.08em;
 }
@@ -88,14 +73,4 @@
 .join-form input {
   padding: 0.2rem 0.5rem;
   font-size: var(--text-sm);
-}
-
-.join-form button {
-  padding: 0.2rem 0.6rem;
-  border: 1px solid #7aa9d1;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #00446b;
-  font-size: var(--text-sm);
-  cursor: pointer;
 }

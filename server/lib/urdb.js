@@ -55,7 +55,8 @@ async function fetchPage(eiaId, offset, apiKey, nowSec) {
   let response;
   try {
     response = await fetch(`${BASE_URL}?${params}`, {
-      signal: AbortSignal.timeout(20000),
+      // Stay well inside the hosting platform's time limit for one request.
+      signal: AbortSignal.timeout(8000),
     });
   } catch {
     throw new RatesUnavailableError(

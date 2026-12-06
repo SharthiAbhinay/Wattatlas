@@ -25,9 +25,9 @@ Government agencies publish electricity data in separate tools built for special
 - **US map:** color the states by use per person, total use or average price, with units on the legend. Click a state, or pick it from the list, to zoom into its counties. A table under the map ranks every state from highest to lowest.
 - **State detail:** what drives a state's usage (homes, businesses and industry, the season it peaks, home usage and price compared with the US), how it has changed over ten years, a simple forecast for next year with an explanation of how it's made, and its cities. Links at the top jump to each section.
 - **State comparisons:** save named comparisons of up to four states with your own notes, then edit or delete them.
-- **My Household:** say where you live and which utility serves you, log your monthly bills (kWh used and amount paid), and see the year's usage and cost month by month.
+- **My Household:** say where you live and which utility serves you, invite the people you live with, log bills for this month or earlier months (kWh used and amount paid), see the year's usage and cost month by month, and pick your utility's rate plan to see what electricity costs at each hour of the day.
 - **Utility companies:** see the companies that supply each county, with their customers, average home usage and price per kWh.
-- **Utility comparisons:** save named comparisons of up to four utility companies with your own notes, with their figures and trends side by side.
+- **Utility comparisons:** save named comparisons of up to four utility companies with your own notes, with their figures for any year of data and their trends side by side.
 - **Accounts:** sign up and log in, so your household, bills and comparisons are saved to you.
 
 ## Screenshot
@@ -50,6 +50,13 @@ Our project presentation: [view on Google Slides](https://docs.google.com/presen
 
 [design.pdf](design.pdf) covers the project description, user personas, user stories and design mockups.
 
+## Usability Study
+
+We tested WattAtlas with six people, three per team member. Each participant tried six tasks while thinking aloud and then rated each task; our report lists the tasks, every participant's answers and ratings, and the prioritized changes we made.
+
+- Sharthi's sessions: [participant 1](https://youtu.be/ISR3OQvjrUo), [participant 2](https://youtu.be/42_VOPCQgs0), [participant 3](https://youtu.be/Krtii8r_0ac)
+- Emily's sessions: [recordings folder](https://drive.google.com/drive/folders/1OCPrLvgmZ-GKkMvpWPe3-bc2S24TnsUh?usp=sharing)
+
 ## What changed in Project 4
 
 We ran a usability study with three participants per team member and changed the app based on what we saw, along with feedback from peer code reviews and the course's design and accessibility requirements.
@@ -62,6 +69,13 @@ We ran a usability study with three participants per team member and changed the
 - **Easier sign-up.** A Show/Hide password button, live checks for the password's length and for matching passwords, specific error messages, and a hint that the username isn't an email address.
 - **Saving keeps your results.** After you save a state comparison, it stays on screen with a "Saved" message, and the comparison name is clearly marked as required.
 - **Legend in view** on shorter laptop screens.
+
+**Household and utilities**
+
+- **Shared households.** Invite the people you live with using a one-time code that expires after 24 hours; everyone in the household sees and edits the same bills.
+- **Bills for earlier months.** Add a bill for any month from last January up to this month, not only the current one.
+- **Rate plans.** Pick your utility's residential rate plan from the OpenEI Utility Rate Database and see the price per kWh for each hour of the day this month.
+- **Utility comparisons by year.** Choose which year of EIA data to compare.
 
 **Accessibility**
 
@@ -111,7 +125,8 @@ We ran a usability study with three participants per team member and changed the
 | `users`              | Accounts: username and bcrypt password hash                           | Created by users                                |
 | `comparisons`        | Saved state comparisons: name, up to four states, notes               | Created by users                                |
 | `utilityComparisons` | Saved utility comparisons: name, up to four utilities, notes          | Created by users                                |
-| `households`         | Where each user's household is and which utility serves it            | Created by users                                |
+| `households`         | Each household's place, utility, rate plan and members                | Created by users                                |
+| `householdInvites`   | One-time codes for joining a household, deleted after 24 hours        | Created by users                                |
 | `bills`              | One bill per household per month: kWh used and amount paid            | Created by users                                |
 
 City and county figures are model estimates, and the app labels them that way. Use per person divides EIA sales by 2020 Census population.
@@ -127,7 +142,7 @@ City and county figures are model estimates, and the app labels them that way. U
 │   ├── middleware/          # requireAuth
 │   ├── models/              # One file per collection
 │   ├── routes/              # Auth, states, places, comparisons, household, bills, utilities
-│   ├── lib/                 # State list, input checks, CSV parser, state figures, forecast
+│   ├── lib/                 # State list, input checks, CSV parser, state figures, forecast, rate plans
 │   └── scripts/             # npm run seed:states, seed:places, seed:utilities and migrate:households
 ├── frontend/
 │   ├── package.json         # Frontend dependencies
@@ -158,7 +173,7 @@ For each calendar month, the forecast fits a straight line through that month's 
 1. On the map, choose what to color the states by: use per person, total use or average price. Hover over a state to see its figure; the legend shows the units. Under the map, **View as table** lists every state ranked from highest to lowest, and clicking a name zooms in.
 2. Click a state, or choose it under "Zoom to a state". The map zooms into its counties, and the panel on the right explains what drives its usage, shows ten years of history, forecasts next year and lists its cities. Links at the top of the panel jump to each section, and every chart has a **View as table**.
 3. Create an account (top right) to save your own data. **Show** reveals your password as you type, and the form tells you as soon as the two passwords match.
-4. Under **My Household**, pick your state, county and utility, then add each month's bill, and edit or delete it later. The charts show the year's usage and cost, and the list shows the utilities serving your county.
+4. Under **My Household**, pick your state, county and utility, then add each month's bill (this month or an earlier one), and edit or delete it later. Create an invite code to let someone you live with join your household, and pick your rate plan to see the price at each hour of the day. The charts show the year's usage and cost, and the list shows the utilities serving your county.
 5. Under **My Comparisons**, compare up to four states or up to four utility companies, add notes, and come back to edit or delete them. After you save, the comparison stays on screen so you can keep working. You can also start a state comparison from any state on the map.
 
 ## Instructions to Build
@@ -183,11 +198,12 @@ MONGODB_URI=<your MongoDB Atlas connection string>
 DB_NAME=wattatlas
 SESSION_SECRET=<a long random string>
 EIA_API_KEY=<free key from https://www.eia.gov/opendata/register.php>
+OPENEI_API_KEY=<free key from https://openei.org/services/api/signup/>
 PORT=3000
 NODE_ENV=development
 ```
 
-Set `NODE_ENV=production` on the deployed server so login cookies are secure. `EIA_API_KEY` is only needed to load the state data.
+Set `NODE_ENV=production` on the deployed server so login cookies are secure. `EIA_API_KEY` is only needed to load the state data. `OPENEI_API_KEY` is needed for household rate plans; without it the rest of the app works and the rate-plan section says it isn't set up.
 
 ### 3. Load the data
 
@@ -248,7 +264,7 @@ npm run format
 ## Deploying to Vercel
 
 1. Push the repository to GitHub and import it in Vercel (**Add New > Project**). Leave the Root Directory as `./` and set the Framework Preset to **Other**. `vercel.json` already sets the install command, the build command and the output folder, so leave those settings as they are.
-2. In the project's **Settings > Environment Variables**, add `MONGODB_URI`, `DB_NAME`, `SESSION_SECRET` and `NODE_ENV` set to `production`.
+2. In the project's **Settings > Environment Variables**, add `MONGODB_URI`, `DB_NAME`, `SESSION_SECRET`, `OPENEI_API_KEY` and `NODE_ENV` set to `production`. Tick both **Production** and **Preview**, so preview deployments of other branches work too.
 3. In MongoDB Atlas, under **Network Access**, allow access from anywhere (`0.0.0.0/0`), because Vercel's servers don't have fixed IP addresses.
 4. Load the data from your own computer with the seed scripts above. They write straight to Atlas and create the database indexes, so the deployed app needs no extra setup.
 
@@ -256,12 +272,13 @@ Vercel builds the React app and serves it from its CDN. `api/index.js` runs the 
 
 ## Security
 
-- **No secrets in the repository.** The MongoDB connection string, the session secret and the EIA API key exist only in `.env` on each developer's computer and in Vercel's environment variables. `.env` is in `.gitignore`, and `.env.example` lists the variable names with no values.
+- **No secrets in the repository.** The MongoDB connection string, the session secret and the EIA and OpenEI API keys exist only in `.env` on each developer's computer and in Vercel's environment variables. `.env` is in `.gitignore`, and `.env.example` lists the variable names with no values.
 - **No built-in fallbacks.** The server refuses to start without `MONGODB_URI` and `SESSION_SECRET` rather than falling back to a default value.
 - **No demo accounts.** Neither this README nor any script contains a username or password; every account is created on the sign-up page.
 - **Passwords** are hashed with bcrypt (12 rounds, set once in `server/config/passwords.js`) and never sent back to the browser.
 - **Login gives nothing away.** A wrong username and a wrong password get the same message and take the same time to reject, because the check for an unknown username uses the same bcrypt cost.
 - **Sessions** are stored in MongoDB, and the session cookie is HTTP-only, SameSite=Lax and, in production, Secure.
+- **Invite codes** are random, can be used only once and expire after 24 hours.
 - **Private data stays private.** Comparisons, households and bills are always looked up together with the logged-in user, so nobody can read or change another user's data.
 - **Database access.** The app connects as an Atlas database user that only needs read and write access to the `wattatlas` database, with a long random password.
 
@@ -292,6 +309,7 @@ Tool: Claude by Antropic, model Opus 5.5
 - EIA Open Data API, electricity retail sales: https://www.eia.gov/opendata/
 - EIA-861 annual electric power industry report: https://www.eia.gov/electricity/data/eia861/
 - NREL City and County Energy Profiles: https://data.openei.org/submissions/149
+- OpenEI Utility Rate Database: https://openei.org/wiki/Utility_Rate_Database
 - us-atlas: https://github.com/topojson/us-atlas
 - D3: https://d3js.org
 - React: https://react.dev

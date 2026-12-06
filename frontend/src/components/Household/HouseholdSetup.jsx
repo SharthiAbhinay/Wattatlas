@@ -141,11 +141,20 @@ export default function HouseholdSetup({
               {error || (states.error || counties.error).message}
             </p>
           )}
-          <button type="submit" disabled={!state || !county || saving}>
+          <button
+            type="submit"
+            className="button button-primary"
+            disabled={!state || !county || saving}
+          >
             {saving ? "Saving…" : "Save household"}
           </button>
           {onCancel && (
-            <button type="button" onClick={onCancel} disabled={saving}>
+            <button
+              type="button"
+              className="button"
+              onClick={onCancel}
+              disabled={saving}
+            >
               Cancel
             </button>
           )}
@@ -158,7 +167,11 @@ export default function HouseholdSetup({
                 onCancel={() => setShowJoin(false)}
               />
             ) : (
-              <button type="button" onClick={() => setShowJoin(true)}>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => setShowJoin(true)}
+              >
                 Have a one-time code? Join an existing household
               </button>
             )}

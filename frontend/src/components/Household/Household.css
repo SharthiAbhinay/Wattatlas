@@ -53,11 +53,11 @@
 }
 
 .household-card {
-  border: 1px solid #d0d0d0;
-  border-radius: 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   padding: 1rem;
   min-height: 8rem;
-  background-color: white;
+  background-color: var(--surface);
 }
 
 .household-summary {
@@ -66,9 +66,9 @@
   align-items: center;
   gap: 1rem 2.5rem;
   padding: 1rem 1.25rem;
-  border: 1px solid #d0d0d0;
-  border-radius: 8px;
-  background-color: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background-color: var(--surface);
 }
 
 .summary-item {
@@ -82,49 +82,35 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #00446b;
+  color: var(--ink-muted);
 }
 
 .summary-value {
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.2;
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .household-summary button {
   margin-left: auto;
-  display: inline-block;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid #7aa9d1;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #00446b;
-  font-size: var(--text-sm);
-  font-weight: 400;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.household-summary button:hover {
-  background-color: #f2f7fc;
 }
 
 .compare-utilities-btn {
   display: inline-block;
   margin-bottom: 0;
   padding: 0.3rem 0.7rem;
-  border: 1px solid #7aa9d1;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #00446b;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 400;
   text-decoration: none;
 }
 
 .compare-utilities-btn:hover {
-  background-color: #f2f7fc;
+  background-color: var(--ground);
 }
 
 .chart-title {
@@ -157,15 +143,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  border: 1px solid #d0d0d0;
-  border-radius: 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   padding: 0.75rem 1rem;
-  background-color: #f2f2f2;
+  background-color: var(--ground);
 }
 
 .bill-card--current {
-  border-color: #f5b87a;
-  background-color: #fff1e0;
+  border-color: var(--filament);
+  background-color: color-mix(in srgb, var(--filament) 12%, var(--surface));
 }
 
 .bill-actions {
@@ -240,9 +226,9 @@
 
 .utility-name--yours {
   padding: 0.05rem 0.65rem;
-  border: 1px solid #9cc3e6;
+  border: 1px solid var(--filament);
   border-radius: 999px;
-  background-color: #e6f1fa;
-  color: #00446b;
+  background-color: color-mix(in srgb, var(--filament) 12%, var(--surface));
+  color: var(--ink);
   font-weight: 600;
 }

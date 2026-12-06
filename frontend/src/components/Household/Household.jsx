@@ -188,7 +188,11 @@ export default function Household() {
               {household.utilityName ?? "Not chosen"}
             </span>
           </div>
-          <button type="button" onClick={() => setEditingHousehold(true)}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => setEditingHousehold(true)}
+          >
             Edit location and utility
           </button>
         </div>

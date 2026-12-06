@@ -21,21 +21,6 @@ export function listBillsForYear(householdId, year) {
     .toArray();
 }
 
-// Returns the new bill, or null when the household already has one for that
-// month (the unique index on householdId + month decides, so two members
-// submitting at once can't both win).
-export async function createBill(householdId, authorId, { month, kwh, cost }) {
-  const now = new Date();
-  const doc = { householdId, authorId, month, kwh, cost, createdAt: now };
-  try {
-    const { insertedId } = await bills().insertOne(doc);
-    return { ...doc, _id: insertedId };
-  } catch (err) {
-    if (err.code === 11000) return null;
-    throw err;
-  }
-}
-
 // Saves the household's bill for a month: adds it, or replaces the figures
 // when the household already has one for that month. The author stays whoever
 // entered it first.

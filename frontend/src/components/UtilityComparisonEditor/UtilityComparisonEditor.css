@@ -90,8 +90,7 @@
 }
 
 .comparison-title-input:focus {
-  border-color: #0072b2;
-  outline: none;
+  border-color: var(--focus);
   background: var(--surface);
 }
 
