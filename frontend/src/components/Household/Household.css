@@ -13,8 +13,19 @@
   grid-column: 1;
 }
 
-.household > section:first-child {
+.household > section:first-child,
+.household > .household-summary-section {
   grid-column: 1 / -1;
+}
+
+/* Members sit right above the summary: pull the two closer together. */
+.household > .household-members {
+  margin-bottom: -0.9rem;
+}
+
+.household > .household-title {
+  grid-column: 1 / -1;
+  margin: 0 0 -0.5rem;
 }
 
 .household > .household-members {
@@ -23,7 +34,7 @@
 
 .household > .household-bills {
   grid-column: 2;
-  grid-row: 3;
+  grid-row: 4;
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -33,18 +44,12 @@
   flex: 1;
 }
 
-.household > .household-utilities {
+.household > .household-hourly {
   grid-column: 1 / -1;
 }
 
-.utility-card strong {
-  flex: 1 1 14rem;
-}
-
-.utility-note {
-  margin: 1rem 0 0;
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
+.household > .household-utilities {
+  grid-column: 1 / -1;
 }
 
 .household-card {
@@ -118,30 +123,8 @@
   text-decoration: none;
 }
 
-.compare-utilities-btn + .utility-list {
-  margin-top: 0.5rem;
-}
-
 .compare-utilities-btn:hover {
   background-color: #f2f7fc;
-}
-
-.utility-card--yours {
-  border-color: #0072b2;
-  border-width: 2px;
-  background-color: #e6f1fa;
-}
-
-.utility-badge {
-  display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background-color: #0072b2;
-  color: white;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  vertical-align: middle;
 }
 
 .chart-title {
@@ -226,4 +209,40 @@
     grid-column: 1;
     grid-row: auto;
   }
+}
+
+.utility-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.utility-name {
+  font-size: var(--text-sm);
+}
+
+.utilities-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.utilities-header h2 {
+  margin: 0;
+}
+
+.utility-name--yours {
+  padding: 0.05rem 0.65rem;
+  border: 1px solid #9cc3e6;
+  border-radius: 999px;
+  background-color: #e6f1fa;
+  color: #00446b;
+  font-weight: 600;
 }

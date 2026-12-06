@@ -122,3 +122,8 @@
   border-bottom: 1px solid var(--rule);
   text-align: left;
 }
+
+.trend-chart-highlight {
+  opacity: 0.35;
+  pointer-events: none;
+}

@@ -1,0 +1,72 @@
+.bill-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bill-form label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.bill-form select,
+.bill-form input {
+  padding: 0.3rem 0.5rem;
+  font-size: var(--text-sm);
+}
+
+.bill-form button {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #7aa9d1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #00446b;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.bill-form button:hover:not(:disabled) {
+  background-color: #f2f7fc;
+}
+
+.bill-form .bill-remove {
+  margin-top: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.bill-form .bill-remove:hover:not(:disabled) {
+  background: transparent;
+  color: var(--danger);
+}
+
+.bill-form p {
+  margin: 0.25rem 0 0;
+  font-size: var(--text-sm);
+}
+
+.bill-message {
+  color: #1a7f4b;
+}
+
+.bill-date-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.bill-date-field {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.bill-date-field select {
+  width: 100%;
+}

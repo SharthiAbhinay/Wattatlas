@@ -37,6 +37,11 @@ export async function saveHousehold(
 ) {
   const existing = await findHousehold(userId);
   if (existing) {
+    // A rate plan belongs to one utility, so changing utility clears it.
+    const planGone =
+      existing.utilityId === utilityId
+        ? {}
+        : { rateLabel: null, rateName: null };
     return households().findOneAndUpdate(
       { _id: existing._id },
       {
@@ -46,6 +51,7 @@ export async function saveHousehold(
           countyFips,
           utilityId,
           utilityName,
+          ...planGone,
           updatedAt: new Date(),
         },
       },
@@ -162,4 +168,13 @@ export async function joinWithInvite(userId, rawCode) {
     { returnDocument: "after" }
   );
   return { household };
+}
+
+// The rate plan the household is on (or nulls to clear it).
+export function setHouseholdRate(householdId, { rateLabel, rateName }) {
+  return households().findOneAndUpdate(
+    { _id: householdId },
+    { $set: { rateLabel, rateName, updatedAt: new Date() } },
+    { returnDocument: "after" }
+  );
 }

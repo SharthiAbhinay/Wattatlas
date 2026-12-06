@@ -36,6 +36,21 @@ export async function createBill(householdId, authorId, { month, kwh, cost }) {
   }
 }
 
+// Saves the household's bill for a month: adds it, or replaces the figures
+// when the household already has one for that month. The author stays whoever
+// entered it first.
+export function saveBill(householdId, authorId, { month, kwh, cost }) {
+  const now = new Date();
+  return bills().findOneAndUpdate(
+    { householdId, month },
+    {
+      $set: { kwh, cost, updatedAt: now },
+      $setOnInsert: { householdId, authorId, month, createdAt: now },
+    },
+    { upsert: true, returnDocument: "after" }
+  );
+}
+
 export function findBillById(householdId, _id) {
   return bills().findOne({ _id, householdId });
 }

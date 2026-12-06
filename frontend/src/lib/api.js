@@ -101,3 +101,5 @@ export const createHouseholdInvite = () =>
   apiFetch("/api/household/invites", { method: "POST" });
 export const joinHousehold = (code) =>
   apiFetch("/api/household/join", { method: "POST", body: { code } });
+export const saveRatePlan = (label) =>
+  apiFetch("/api/household/rate", { method: "PUT", body: { label } });

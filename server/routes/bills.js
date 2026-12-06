@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
 import {
-  createBill,
   deleteBill,
   findBillById,
   listBills,
   listBillsForYear,
+  saveBill,
   updateBill,
 } from "../models/bills.js";
 import { ensureHousehold, findHousehold } from "../models/households.js";
@@ -54,21 +54,25 @@ router.get("/year", async (req, res) => {
   res.json({ year: Number(year), items: docs.map(toClientBill) });
 });
 
-// Adds this month's bill. A household can only have one per month.
+// Saves the bill for a month (this month unless `month` says otherwise). A
+// household has one bill per month, so saving again replaces its figures.
+// Months from last January up to this month are accepted.
 router.post("/", async (req, res) => {
-  const month = currentMonth();
+  const now = currentMonth();
+  const month = req.body?.month ?? now;
   const { errors, value } = validateBill({ ...req.body, month });
+  if (!errors.length) {
+    const earliest = `${Number(now.slice(0, 4)) - 1}-01`;
+    if (value.month > now || value.month < earliest) {
+      errors.push("Pick a month from last January up to this month.");
+    }
+  }
   if (errors.length) {
     return res.status(400).json({ error: errors[0], details: errors });
   }
   const household = await ensureHousehold(req.user._id);
-  const doc = await createBill(household._id, req.user._id, value);
-  if (!doc) {
-    return res
-      .status(409)
-      .json({ error: "Your household already submitted this month's bill." });
-  }
-  res.status(201).json({ bill: toClientBill(doc) });
+  const doc = await saveBill(household._id, req.user._id, value);
+  res.json({ bill: toClientBill(doc) });
 });
 
 // Any member of the household can correct the kWh and cost of its bills.

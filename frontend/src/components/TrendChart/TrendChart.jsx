@@ -5,8 +5,11 @@ import "./TrendChart.css";
 
 const MARGIN = { top: 12, right: 14, bottom: 28, left: 54 };
 const monthLabel = d3.utcFormat("%b %Y");
+const NO_HIGHLIGHTS = [];
+// 0 -> "12 am", 13 -> "1 pm"
+const hourLabel = (h) => `${+h % 12 || 12} ${+h < 12 ? "am" : "pm"}`;
 
-// Line chart for yearly or monthly series. A series can be dashed (used for
+// Line chart for yearly, monthly or hour-of-day series (hours are 0 to 23). A series can be dashed (used for
 // forecasts) and can carry a band of lower/upper values (a forecast range).
 // Pass `series` from useMemo so the chart only redraws when data changes.
 function TrendChart({
@@ -16,6 +19,8 @@ function TrendChart({
   label,
   height = 220,
   yZero = false,
+  highlights = NO_HIGHLIGHTS,
+  showTable = true,
 }) {
   const plotRef = useRef(null);
   const svgRef = useRef(null);
@@ -31,7 +36,11 @@ function TrendChart({
     return [...xs.entries()].sort((a, b) => a[0] - b[0]);
   }, [series]);
   const formatX = (value) =>
-    xType === "month" ? monthLabel(new Date(+value)) : String(+value);
+    xType === "month"
+      ? monthLabel(new Date(+value))
+      : xType === "hour"
+        ? hourLabel(value)
+        : String(+value);
   function cellFor(s, key) {
     const point = s.points.find((p) => +p.x === key && Number.isFinite(p.y));
     if (!point) return "\u2013";
@@ -99,19 +108,42 @@ function TrendChart({
       .call(d3.axisLeft(y).ticks(5).tickSize(-innerWidth).tickFormat(yFormat))
       .call((axis) => axis.select(".domain").remove());
 
+    // Shaded stretches of the x-axis (for example, the peak-price hours).
+    // Each runs from `from` up to `to`, in x units, behind the lines.
+    for (const h of highlights) {
+      const left = Math.max(0, x(h.from));
+      const right = Math.min(innerWidth, x(h.to));
+      if (right <= left) continue;
+      g.append("rect")
+        .attr("class", "trend-chart-highlight")
+        .attr("fill", h.color ?? "#f5b87a")
+        .attr("x", left)
+        .attr("y", 0)
+        .attr("width", right - left)
+        .attr("height", innerHeight);
+    }
+
     const uniqueX = [...new Set(xValues)].sort((a, b) => a - b);
     const xAxis =
-      xType === "month"
+      xType === "hour"
         ? d3
             .axisBottom(x)
-            .ticks(Math.max(2, Math.floor(innerWidth / 95)))
-            .tickFormat(monthLabel)
-        : d3
-            .axisBottom(x)
-            .ticks(
-              Math.min(uniqueX.length, Math.max(2, Math.floor(innerWidth / 55)))
-            )
-            .tickFormat(d3.format("d"));
+            .tickValues(d3.range(0, 24, innerWidth < 420 ? 6 : 3))
+            .tickFormat(hourLabel)
+        : xType === "month"
+          ? d3
+              .axisBottom(x)
+              .ticks(Math.max(2, Math.floor(innerWidth / 95)))
+              .tickFormat(monthLabel)
+          : d3
+              .axisBottom(x)
+              .ticks(
+                Math.min(
+                  uniqueX.length,
+                  Math.max(2, Math.floor(innerWidth / 55))
+                )
+              )
+              .tickFormat(d3.format("d"));
     g.append("g")
       .attr("class", "trend-chart-axis")
       .attr("transform", `translate(0,${innerHeight})`)
@@ -140,6 +172,7 @@ function TrendChart({
     const line = d3
       .line()
       .defined(valid)
+      .curve(xType === "hour" ? d3.curveStepAfter : d3.curveLinear)
       .x((p) => x(p.x))
       .y((p) => y(p.y));
     for (const s of series) {
@@ -198,7 +231,11 @@ function TrendChart({
 
         const heading = document.createElement("strong");
         heading.textContent =
-          xType === "month" ? monthLabel(new Date(nearest)) : String(nearest);
+          xType === "month"
+            ? monthLabel(new Date(nearest))
+            : xType === "hour"
+              ? hourLabel(nearest)
+              : String(nearest);
         const list = document.createElement("ul");
         for (const row of rows) {
           const item = document.createElement("li");
@@ -212,7 +249,7 @@ function TrendChart({
         tip.style.left = `${left + tip.offsetWidth > width ? MARGIN.left + px - tip.offsetWidth - 12 : left}px`;
         tip.style.top = `${MARGIN.top}px`;
       });
-  }, [series, width, height, xType, yFormat, yZero]);
+  }, [series, width, height, xType, yFormat, yZero, highlights]);
 
   return (
     <figure className="trend-chart">
@@ -232,32 +269,40 @@ function TrendChart({
           </li>
         ))}
       </ul>
-      <details className="trend-chart-table">
-        <summary>View as table</summary>
-        <table>
-          <caption className="sr-only">{label}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{xType === "month" ? "Month" : "Year"}</th>
-              {series.map((s) => (
-                <th scope="col" key={s.id}>
-                  {s.label}
+      {showTable && (
+        <details className="trend-chart-table">
+          <summary>View as table</summary>
+          <table>
+            <caption className="sr-only">{label}</caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  {xType === "month"
+                    ? "Month"
+                    : xType === "hour"
+                      ? "Hour"
+                      : "Year"}
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {tableRows.map(([key, value]) => (
-              <tr key={key}>
-                <th scope="row">{formatX(value)}</th>
                 {series.map((s) => (
-                  <td key={s.id}>{cellFor(s, key)}</td>
+                  <th scope="col" key={s.id}>
+                    {s.label}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+            </thead>
+            <tbody>
+              {tableRows.map(([key, value]) => (
+                <tr key={key}>
+                  <th scope="row">{formatX(value)}</th>
+                  {series.map((s) => (
+                    <td key={s.id}>{cellFor(s, key)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
     </figure>
   );
 }
@@ -286,11 +331,19 @@ TrendChart.propTypes = {
       ),
     })
   ).isRequired,
-  xType: PropTypes.oneOf(["year", "month"]),
+  xType: PropTypes.oneOf(["year", "month", "hour"]),
   yFormat: PropTypes.func.isRequired,
   label: PropTypes.string.isRequired,
   height: PropTypes.number,
   yZero: PropTypes.bool,
+  showTable: PropTypes.bool,
+  highlights: PropTypes.arrayOf(
+    PropTypes.shape({
+      from: PropTypes.number,
+      to: PropTypes.number,
+      color: PropTypes.string,
+    })
+  ),
 };
 
 export default TrendChart;

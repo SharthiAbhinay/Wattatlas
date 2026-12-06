@@ -7,7 +7,13 @@ import {
   formatCode,
   joinWithInvite,
   saveHousehold,
+  setHouseholdRate,
 } from "../models/households.js";
+import {
+  hourlyPrices,
+  RatesUnavailableError,
+  residentialPlans,
+} from "../lib/urdb.js";
 import { findUsernames } from "../models/users.js";
 import { findCounty } from "../models/places.js";
 import { listUtilitiesForCounty } from "../models/utilities.js";
@@ -22,6 +28,8 @@ function toClientHousehold(doc) {
     countyFips: doc.countyFips ?? null,
     utilityId: doc.utilityId ?? null,
     utilityName: doc.utilityName ?? null,
+    rateLabel: doc.rateLabel ?? null,
+    rateName: doc.rateName ?? null,
     updatedAt: doc.updatedAt,
   };
 }
@@ -64,6 +72,80 @@ router.post("/join", async (req, res) => {
   if (result.error)
     return res.status(result.status).json({ error: result.error });
   res.json({ household: toClientHousehold(result.household) });
+});
+
+// The rate plans the household's utility offers to homes.
+router.get("/rates", async (req, res) => {
+  const household = await findHousehold(req.user._id);
+  if (!household?.utilityId) {
+    return res.status(400).json({ error: "Choose your utility first." });
+  }
+  try {
+    const plans = await residentialPlans(household.utilityId);
+    res.json({ items: plans.map((p) => ({ label: p.label, name: p.name })) });
+  } catch (err) {
+    if (err instanceof RatesUnavailableError) {
+      return res.status(503).json({ error: err.message });
+    }
+    throw err;
+  }
+});
+
+// Saves which of those plans the household is on ({ label: null } clears it).
+router.put("/rate", async (req, res) => {
+  const household = await findHousehold(req.user._id);
+  if (!household?.utilityId) {
+    return res.status(400).json({ error: "Choose your utility first." });
+  }
+  const label = req.body?.label ? String(req.body.label) : null;
+  let plan = null;
+  if (label) {
+    try {
+      plan = (await residentialPlans(household.utilityId)).find(
+        (p) => p.label === label
+      );
+    } catch (err) {
+      if (err instanceof RatesUnavailableError) {
+        return res.status(503).json({ error: err.message });
+      }
+      throw err;
+    }
+    if (!plan) {
+      return res
+        .status(400)
+        .json({ error: "That plan isn't offered by your utility." });
+    }
+  }
+  const doc = await setHouseholdRate(household._id, {
+    rateLabel: plan?.label ?? null,
+    rateName: plan?.name ?? null,
+  });
+  res.json({ household: toClientHousehold(doc) });
+});
+
+// Price per kWh for each hour of this month under the household's plan.
+router.get("/rate/hourly", async (req, res) => {
+  const household = await findHousehold(req.user._id);
+  if (!household?.utilityId || !household.rateLabel) {
+    return res.json({ plan: null });
+  }
+  try {
+    const plan = (await residentialPlans(household.utilityId)).find(
+      (p) => p.label === household.rateLabel
+    );
+    if (!plan) return res.json({ plan: null });
+    const now = new Date();
+    res.json({
+      plan: { label: plan.label, name: plan.name, uri: plan.uri ?? null },
+      month: now.toISOString().slice(0, 7),
+      ...hourlyPrices(plan, now.getUTCMonth()),
+    });
+  } catch (err) {
+    if (err instanceof RatesUnavailableError) {
+      return res.status(503).json({ error: err.message });
+    }
+    throw err;
+  }
 });
 
 // The electric utilities that serve the household's county.
