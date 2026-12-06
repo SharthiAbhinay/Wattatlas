@@ -289,9 +289,9 @@ Prompts used:
 
 - "This is the rubric. Focus on the code-related items, correct the code and its structure to match, and follow the proposal only: don't add extras, and remove any that were added." (with the rubric attached)
 - "Check for bugs, and make sure every function connects to the next without errors."
-- "How do I convert the city and county CSV files?" (with the NREL workbook attached)
+- "Add a "View as table" under the US map that ranks every state (or county) from highest to lowest, with a Rank column, where clicking a name zooms in."
 - "Complete the README file after going through the code files"
-- "Make the files ready to deploy on Vercel."
+- "Drop the old userId_1 index before converting households in the migration, and ignore only "index not found" errors."
 
 ### Emily Huang
 
