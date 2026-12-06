@@ -1,6 +1,14 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { findHousehold, saveHousehold } from "../models/households.js";
+import {
+  createInvite,
+  ensureHousehold,
+  findHousehold,
+  formatCode,
+  joinWithInvite,
+  saveHousehold,
+} from "../models/households.js";
+import { findUsernames } from "../models/users.js";
 import { findCounty } from "../models/places.js";
 import { listUtilitiesForCounty } from "../models/utilities.js";
 import { validateHousehold } from "../lib/validation.js";
@@ -24,6 +32,38 @@ router.use(requireAuth);
 router.get("/", async (req, res) => {
   const doc = await findHousehold(req.user._id);
   res.json({ household: doc ? toClientHousehold(doc) : null });
+});
+
+// Everyone in the user's household, in the order they joined.
+router.get("/members", async (req, res) => {
+  const household = await findHousehold(req.user._id);
+  if (!household) return res.json({ items: [] });
+  const members = await findUsernames(household.memberIds);
+  res.json({
+    items: members.map((m) => ({
+      id: m.id.toString(),
+      username: m.username,
+      isYou: m.id.equals(req.user._id),
+    })),
+  });
+});
+
+// A one-time code that lets one more person join this household.
+router.post("/invites", async (req, res) => {
+  const household = await ensureHousehold(req.user._id);
+  const invite = await createInvite(household._id, req.user._id);
+  res.status(201).json({
+    code: formatCode(invite.code),
+    expiresAt: invite.expiresAt,
+  });
+});
+
+// Join the household that issued a code.
+router.post("/join", async (req, res) => {
+  const result = await joinWithInvite(req.user._id, req.body?.code);
+  if (result.error)
+    return res.status(result.status).json({ error: result.error });
+  res.json({ household: toClientHousehold(result.household) });
 });
 
 // The electric utilities that serve the household's county.

@@ -9,6 +9,7 @@ import {
   updateBill,
 } from "../../lib/api.js";
 import { useApiData } from "../../lib/useApiData.js";
+import HouseholdMembers from "../HouseholdMembers/HouseholdMembers.jsx";
 import HouseholdSetup from "./HouseholdSetup.jsx";
 import MonthlyBarChart from "../MonthlyBarChart/MonthlyBarChart.jsx";
 import "./Household.css";
@@ -70,6 +71,8 @@ export default function Household() {
   const utilities = useApiData(
     household?.county ? "/api/household/utilities" : null
   );
+  // Bumped after joining another household so its bills load.
+  const [billsKey, setBillsKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -96,7 +99,15 @@ export default function Household() {
         if (err.name !== "AbortError") setError(err.message);
       });
     return () => controller.abort();
-  }, []);
+  }, [billsKey]);
+
+  // The user joined another household: show its info and bills instead.
+  function handleJoined(joined) {
+    setHousehold(joined);
+    setEditingHousehold(false);
+    setBillsKey((k) => k + 1);
+    utilities.reload();
+  }
 
   const pastBills = bills.filter((b) => b.id !== currentBill?.id);
   const year = currentMonth.slice(0, 4);
@@ -294,6 +305,7 @@ export default function Household() {
       <HouseholdSetup
         initialState={household?.state ?? ""}
         onSaved={setHousehold}
+        onJoined={handleJoined}
       />
     );
   }
@@ -338,6 +350,7 @@ export default function Household() {
           </button>
         </div>
       </section>
+      <HouseholdMembers onJoined={handleJoined} />
       <section>
         <h2>Power Usage</h2>
         <div className="household-card">

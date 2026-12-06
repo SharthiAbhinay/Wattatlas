@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { useState } from "react";
 import { saveHousehold } from "../../lib/api.js";
 import { useApiData } from "../../lib/useApiData.js";
+import { JoinHouseholdForm } from "../HouseholdMembers/HouseholdMembers.jsx";
 import "./HouseholdSetup.css";
 
 // First-visit prompt: where does the household live? Both fields are
@@ -13,8 +14,10 @@ export default function HouseholdSetup({
   initialUtilityId = null,
   editing = false,
   onSaved,
+  onJoined,
   onCancel,
 }) {
+  const [showJoin, setShowJoin] = useState(false);
   const [state, setState] = useState(initialState);
   const [county, setCounty] = useState(initialCounty);
   const [utilityId, setUtilityId] = useState(
@@ -147,6 +150,20 @@ export default function HouseholdSetup({
             </button>
           )}
         </form>
+        {onJoined && !editing && (
+          <div className="household-join">
+            {showJoin ? (
+              <JoinHouseholdForm
+                onJoined={onJoined}
+                onCancel={() => setShowJoin(false)}
+              />
+            ) : (
+              <button type="button" onClick={() => setShowJoin(true)}>
+                Have a one-time code? Join an existing household
+              </button>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );
@@ -158,5 +175,6 @@ HouseholdSetup.propTypes = {
   initialUtilityId: PropTypes.number,
   editing: PropTypes.bool,
   onSaved: PropTypes.func.isRequired,
+  onJoined: PropTypes.func,
   onCancel: PropTypes.func,
 };

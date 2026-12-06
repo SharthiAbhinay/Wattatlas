@@ -9,6 +9,13 @@ export async function ensureIndexes() {
   await Promise.all([
     db.collection("users").createIndex({ usernameLower: 1 }, { unique: true }),
     db.collection("households").createIndex({ memberIds: 1 }, { unique: true }),
+    db
+      .collection("householdInvites")
+      .createIndex({ code: 1 }, { unique: true }),
+    // Expired codes are cleaned up automatically.
+    db
+      .collection("householdInvites")
+      .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection("bills").createIndex(
       { householdId: 1, month: -1 },
       // Skip any leftover bills that never got a household.

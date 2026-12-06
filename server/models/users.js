@@ -13,6 +13,15 @@ export async function findUserById(id) {
   return users().findOne({ _id }, { projection: { passwordHash: 0 } });
 }
 
+// Usernames for a list of user ids, in the order given.
+export async function findUsernames(ids) {
+  const docs = await users()
+    .find({ _id: { $in: ids } }, { projection: { username: 1 } })
+    .toArray();
+  const byId = new Map(docs.map((u) => [u._id.toString(), u.username]));
+  return ids.map((id) => ({ id, username: byId.get(id.toString()) ?? null }));
+}
+
 export async function createUser({ username, passwordHash }) {
   const doc = {
     username,
