@@ -47,7 +47,7 @@ const ROWS = [
   { label: "Total use", value: (s) => formatGWh(s.summary.sales) },
   { label: "Average price", value: (s) => formatCents(s.summary.price) },
   {
-    label: "Average home, per month",
+    label: "Average home usage, per month",
     value: (s) => formatKWh(s.summary.avgHomeMonthlyKWh),
   },
   {

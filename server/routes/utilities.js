@@ -61,11 +61,20 @@ function readIds(req, res) {
   return ids;
 }
 
-// GET /api/utilities/compare?ids=803,16572
-// Residential figures for up to four utilities, in the order given.
+// GET /api/utilities/compare?ids=803,16572&year=2022
+// Residential figures for up to four utilities, in the order given. Without
+// a year, each utility shows its newest. `years` lists the years to choose.
 router.get("/compare", async (req, res) => {
   const ids = readIds(req, res);
-  if (ids) res.json({ items: await compareUtilities(ids) });
+  if (!ids) return;
+  let year = null;
+  if (req.query.year !== undefined && req.query.year !== "") {
+    year = Number(req.query.year);
+    if (!Number.isInteger(year) || year < 1900 || year > 2200) {
+      return res.status(400).json({ error: "Give a valid year." });
+    }
+  }
+  res.json(await compareUtilities(ids, year));
 });
 
 // GET /api/utilities/trend?ids=803,16572

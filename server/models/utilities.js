@@ -177,17 +177,20 @@ async function loadUtilitiesAndStats(ids) {
   return { byUtility: new Map(utilities.map((u) => [u.utilityId, u])), stats };
 }
 
-// Side-by-side residential figures for each utility's newest year, in the
-// order given. Utilities with no sales figures come back with nulls.
-export async function compareUtilities(ids) {
+// Side-by-side residential figures, in the order given. With no `year`, each
+// utility shows its own newest year; with one, every utility shows that year
+// (nulls when it has no sales figures then). `years` lists every year any of
+// the utilities has data for, newest first, for a year picker.
+export async function compareUtilities(ids, requestedYear = null) {
   const { byUtility, stats } = await loadUtilitiesAndStats(ids);
 
-  return ids
+  const items = ids
     .filter((id) => byUtility.has(id))
     .map((utilityId) => {
       const { name, states, type, ownership } = byUtility.get(utilityId);
       const rows = stats.filter((s) => s.utilityId === utilityId);
-      const year = Math.max(...rows.map((s) => s.year), -Infinity);
+      const year =
+        requestedYear ?? Math.max(...rows.map((s) => s.year), -Infinity);
       const ofYear = rows.filter((s) => s.year === year);
       return {
         utilityId,
@@ -199,6 +202,12 @@ export async function compareUtilities(ids) {
         ...residentialFigures(ofYear),
       };
     });
+  const years = [
+    ...new Set(
+      stats.filter((s) => byUtility.has(s.utilityId)).map((s) => s.year)
+    ),
+  ].sort((a, b) => b - a);
+  return { items, years };
 }
 
 // Residential figures year by year (oldest first) for each utility, in the

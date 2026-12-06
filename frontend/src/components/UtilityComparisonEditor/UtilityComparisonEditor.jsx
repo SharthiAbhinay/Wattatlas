@@ -8,7 +8,6 @@ import {
 } from "../../lib/api.js";
 import { formatKWh, SERIES_COLORS } from "../../lib/format.js";
 import { useApiData } from "../../lib/useApiData.js";
-import PriceBarChart from "../PriceBarChart/PriceBarChart.jsx";
 import TrendChart from "../TrendChart/TrendChart.jsx";
 // Shares its layout, table and chip styles with the state comparison editor.
 import "../ComparisonEditor/ComparisonEditor.css";
@@ -29,16 +28,16 @@ const none = "No data";
 
 // What the "Over the years" chart can show. Price is plotted in dollars.
 const TREND_OPTIONS = {
-  usage: {
-    label: "Average home usage (kWh per month)",
-    value: (year) => year.kwhPerMonth,
-    format: (n) => `${Math.round(n).toLocaleString("en-US")} kWh`,
-  },
   price: {
     label: "Price per kWh",
     value: (year) =>
       year.centsPerKwh === null ? null : year.centsPerKwh / 100,
     format: (n) => `$${n.toFixed(3)}`,
+  },
+  bill: {
+    label: "Average monthly bill",
+    value: (year) => year.monthlyBill,
+    format: (n) => `$${n.toFixed(2)}`,
   },
 };
 
@@ -69,7 +68,7 @@ const ROWS = [
       u.centsPerKwh === null ? none : `${perKwh(u.centsPerKwh)} per kWh`,
   },
   {
-    label: "Average home, per month",
+    label: "Average home usage, per month",
     value: (u) => (u.kwhPerMonth === null ? none : formatKWh(u.kwhPerMonth)),
   },
   {
@@ -129,13 +128,19 @@ function UtilityComparisonEditor() {
       : null
   );
 
+  // Which year the table shows; null means the most recent year.
+  const [selectedYear, setSelectedYear] = useState(null);
+
   // Figures for the utilities picked so far (any county), for the table.
   const preview = useApiData(
     form.utilityIds.length
-      ? `/api/utilities/compare?ids=${form.utilityIds.join(",")}`
+      ? `/api/utilities/compare?ids=${form.utilityIds.join(",")}${
+          selectedYear ? `&year=${selectedYear}` : ""
+        }`
       : null,
     { keepPrevious: true }
   );
+  const yearOptions = preview.data?.years ?? [];
 
   // Year-by-year figures for the same utilities, for the "Over the years" chart.
   const trend = useApiData(
@@ -144,7 +149,7 @@ function UtilityComparisonEditor() {
       : null,
     { keepPrevious: true }
   );
-  const [trendField, setTrendField] = useState("usage");
+  const [trendField, setTrendField] = useState("price");
   const trendOption = TREND_OPTIONS[trendField];
   const trendSeries = useMemo(
     () =>
@@ -174,35 +179,8 @@ function UtilityComparisonEditor() {
       (preview.data?.items ?? []).find((u) => u.utilityId === utilityId)
     )
     .filter(Boolean);
-  const year = compared.find((u) => u.year)?.year;
-  const priced = compared.filter((u) => u.centsPerKwh !== null);
-  const averageCents = priced.length
-    ? priced.reduce((sum, u) => sum + u.centsPerKwh, 0) / priced.length
-    : null;
-  // One bar per company with a price, in the order picked, then the average.
-  const chartRows = [
-    ...priced.map((u) => ({
-      key: u.utilityId,
-      label: u.name,
-      value: u.centsPerKwh,
-      color:
-        SERIES_COLORS[
-          form.utilityIds.indexOf(u.utilityId) % SERIES_COLORS.length
-        ],
-    })),
-    ...(averageCents === null
-      ? []
-      : [
-          {
-            key: "average",
-            label: `Average of ${priced.length}`,
-            value: averageCents,
-            color: "var(--ink)",
-            isAverage: true,
-          },
-        ]),
-  ];
-
+  const year =
+    selectedYear ?? yearOptions[0] ?? compared.find((u) => u.year)?.year;
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
@@ -282,25 +260,23 @@ function UtilityComparisonEditor() {
         <Link className="comparison-back" to="/comparisons">
           My comparisons
         </Link>
-        <h1>{isNew ? "New utility comparison" : "Edit utility comparison"}</h1>
-
-        <div className="field">
-          <label htmlFor="utility-comparison-name">Name</label>
+        <h1 className="comparison-title">
+          <label htmlFor="utility-comparison-name" className="sr-only">
+            Comparison name
+          </label>
           <input
             id="utility-comparison-name"
+            className="comparison-title-input"
             value={form.name}
             maxLength={NAME_MAX}
-            placeholder="Who should power my new apartment"
+            placeholder="Untitled comparison ..."
             onChange={(event) => update("name", event.target.value)}
             required
           />
-        </div>
+        </h1>
 
         <div className="comparison-location">
-          <p className="comparison-instructions">
-            Choose a state and county to see every utility company that serves
-            it, then add up to {MAX_UTILITIES} to compare.
-          </p>
+          <p className="comparison-instructions">Select a state and county.</p>
           <div className="comparison-add">
             <label htmlFor="utility-comparison-state" className="sr-only">
               State
@@ -344,22 +320,70 @@ function UtilityComparisonEditor() {
           {counties.error && <p role="alert">{counties.error.message}</p>}
         </div>
 
+        {pickState && pickCounty && (
+          <section
+            className="comparison-preview"
+            aria-labelledby="utility-options-title"
+          >
+            {countyUtilities.loading && <p role="status">Loading utilities…</p>}
+            {countyUtilities.error && (
+              <p role="alert">{countyUtilities.error.message}</p>
+            )}
+            {countyUtilities.data &&
+              countyUtilities.data.items.length === 0 && (
+                <p>We do not have utility data for this county.</p>
+              )}
+            {countyUtilities.data && countyUtilities.data.items.length > 0 && (
+              <ul className="utility-options">
+                {countyUtilities.data.items.map((u) => {
+                  const added = form.utilityIds.includes(u.utilityId);
+                  return (
+                    <li key={u.utilityId} className="utility-option">
+                      <div className="utility-option-main">{u.name}</div>
+                      <button
+                        type="button"
+                        className="button"
+                        disabled={!added && full}
+                        aria-pressed={added}
+                        onClick={() =>
+                          added ? removeUtility(u.utilityId) : addUtility(u)
+                        }
+                        aria-label={
+                          added
+                            ? `Remove ${u.name} from the comparison`
+                            : `Add ${u.name} to the comparison`
+                        }
+                      >
+                        {added ? "Added" : "Add"}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {countyUtilities.data?.year && (
+              <p className="comparison-preview-empty"></p>
+            )}
+          </section>
+        )}
+
         {form.utilityIds.length > 0 && (
           <fieldset className="comparison-states">
             <legend>
-              Utility companies{" "}
+              Selected companies{" "}
               <span className="field-hint">(up to {MAX_UTILITIES})</span>
+              <button
+                type="button"
+                className="button button-quiet clear-selection-btn"
+                onClick={() => update("utilityIds", [])}
+              >
+                Clear
+              </button>
             </legend>
             {form.utilityIds.length > 0 && (
-              <ul className="state-chips">
-                {form.utilityIds.map((utilityId, i) => (
-                  <li
-                    key={utilityId}
-                    className="state-chip"
-                    style={{
-                      "--chip-color": SERIES_COLORS[i % SERIES_COLORS.length],
-                    }}
-                  >
+              <ul className="state-chips utility-chips">
+                {form.utilityIds.map((utilityId) => (
+                  <li key={utilityId} className="state-chip">
                     {nameOf(utilityId)}
                     <button
                       type="button"
@@ -377,7 +401,12 @@ function UtilityComparisonEditor() {
         )}
 
         <div className="field">
-          <label htmlFor="utility-comparison-notes">Notes</label>
+          <label
+            htmlFor="utility-comparison-notes"
+            className="comparison-instructions"
+          >
+            Add notes below
+          </label>
           <textarea
             id="utility-comparison-notes"
             rows={6}
@@ -422,76 +451,46 @@ function UtilityComparisonEditor() {
       <div className="comparison-right">
         <section
           className="comparison-preview"
-          aria-labelledby="utility-options-title"
+          aria-labelledby={
+            form.utilityIds.length > 0
+              ? "utility-comparison-preview-title"
+              : undefined
+          }
         >
-          <h2 id="utility-options-title">
-            {pickCounty
-              ? `Utilities serving ${pickCounty}, ${pickState}`
-              : "Utilities by county"}
-          </h2>
-          {countyUtilities.loading && <p role="status">Loading utilities…</p>}
-          {countyUtilities.error && (
-            <p role="alert">{countyUtilities.error.message}</p>
+          {form.utilityIds.length > 0 && (
+            <div className="comparison-chart-header">
+              <h2 id="utility-comparison-preview-title">
+                {year ? ` ${year}` : ""} Comparison
+              </h2>
+              {yearOptions.length > 1 && (
+                <>
+                  <label htmlFor="utility-comparison-year" className="sr-only">
+                    Year
+                  </label>
+                  <select
+                    id="utility-comparison-year"
+                    value={year ?? ""}
+                    onChange={(event) =>
+                      setSelectedYear(
+                        Number(event.target.value) === yearOptions[0]
+                          ? null
+                          : Number(event.target.value)
+                      )
+                    }
+                  >
+                    {yearOptions.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+            </div>
           )}
-          {countyUtilities.data && countyUtilities.data.items.length === 0 && (
-            <p>We do not have utility data for this county.</p>
-          )}
-          {countyUtilities.data && countyUtilities.data.items.length > 0 && (
-            <ul className="utility-options">
-              {countyUtilities.data.items.map((u) => {
-                const added = form.utilityIds.includes(u.utilityId);
-                return (
-                  <li key={u.utilityId} className="utility-option">
-                    <div className="utility-option-main">
-                      <strong>{u.name}</strong>
-                      <span className="utility-option-figures">
-                        {u.customers === null
-                          ? "No figures reported"
-                          : [
-                              `${customerCount.format(u.customers)} customers`,
-                              u.centsPerKwh === null
-                                ? null
-                                : `${perKwh(u.centsPerKwh)} per kWh`,
-                              u.kwhPerMonth === null
-                                ? null
-                                : `${Math.round(u.kwhPerMonth).toLocaleString("en-US")} kWh/month`,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="button"
-                      disabled={added || full}
-                      onClick={() => addUtility(u)}
-                      aria-label={`Add ${u.name} to the comparison`}
-                    >
-                      {added ? "Added" : "Add"}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {countyUtilities.data?.year && (
-            <p className="comparison-preview-empty">
-              Residential figures from {countyUtilities.data.year}.
-            </p>
-          )}
-        </section>
-
-        <section
-          className="comparison-preview"
-          aria-labelledby="utility-comparison-preview-title"
-        >
-          <h2 id="utility-comparison-preview-title">
-            Side by side{year ? `, ${year}` : ""}
-          </h2>
           {form.utilityIds.length === 0 && (
             <p className="comparison-preview-empty">
-              Add a utility company and its numbers appear here. Figures are for
-              homes only.
+              Select up to 4 utility companies to compare their data...
             </p>
           )}
           {preview.error && <p role="alert">{preview.error.message}</p>}
@@ -532,45 +531,11 @@ function UtilityComparisonEditor() {
                       ))}
                     </tr>
                   ))}
-                  <tr className="comparison-table-actions">
-                    <td />
-                    {compared.map((u) => (
-                      <td key={u.utilityId}>
-                        <button
-                          type="button"
-                          className="button button-quiet"
-                          onClick={() => removeUtility(u.utilityId)}
-                          aria-label={`Remove ${u.name} from the comparison`}
-                        >
-                          Remove
-                        </button>
-                      </td>
-                    ))}
-                  </tr>
                 </tbody>
               </table>
             </div>
           )}
         </section>
-
-        {compared.length > 1 && (
-          <section
-            className="comparison-preview"
-            aria-labelledby="utility-average-title"
-          >
-            <h2 id="utility-average-title">Average price per kWh</h2>
-            <PriceBarChart
-              label="Average price per kWh for the selected companies"
-              format={perKwh}
-              rows={chartRows}
-            />
-            {priced.length < compared.length && (
-              <p className="comparison-preview-empty">
-                Companies with no price are left out of the average.
-              </p>
-            )}
-          </section>
-        )}
 
         {form.utilityIds.length > 0 && (
           <section
