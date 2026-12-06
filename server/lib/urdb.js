@@ -65,8 +65,31 @@ async function fetchPage(eiaId, offset, apiKey, nowSec) {
   }
   const data = await response.json().catch(() => null);
   if (!response.ok || !data || data.error) {
+    const code = data?.error?.code;
+    const reason = data?.error?.message ?? data?.error ?? "no details";
+    // Shown in the server logs (and Vercel's Logs) so the cause can be found.
+    // The API key itself is never logged.
+    console.error(
+      `OpenEI rate request failed: HTTP ${response.status}, ${code ?? ""} ${
+        typeof reason === "string" ? reason : JSON.stringify(reason)
+      }`
+    );
+    if (response.status === 429 || code === "OVER_RATE_LIMIT") {
+      throw new RatesUnavailableError(
+        "The rate database is busy right now. Try again in a minute."
+      );
+    }
+    if (
+      response.status === 401 ||
+      response.status === 403 ||
+      String(code ?? "").startsWith("API_KEY")
+    ) {
+      throw new RatesUnavailableError(
+        "The rate database turned down the API key. Check OPENEI_API_KEY."
+      );
+    }
     throw new RatesUnavailableError(
-      "The rate database turned down the request. Check OPENEI_API_KEY."
+      "The rate database couldn't answer right now. Try again later."
     );
   }
   return Array.isArray(data.items) ? data.items : [];
