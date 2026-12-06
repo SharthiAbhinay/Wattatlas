@@ -40,7 +40,7 @@ A quick tour: the US map, zooming into Texas, and switching between use per pers
 
 ## Video Demo
 
-Our narrated walkthrough: [watch on YouTube](https://youtu.be/uTkGIAYkuFI)
+Our narrated walkthrough: [watch on YouTube](https://youtu.be/_Sz-VpWop3s)
 
 ## Presentation Slides
 
