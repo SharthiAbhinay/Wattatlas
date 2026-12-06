@@ -50,7 +50,7 @@ Our earlier Project 3 presentation is [also on Google Slides](https://docs.googl
 
 ## Design Document
 
-[design.pdf](design.pdf) covers the project description, user personas, user stories and design mockups.
+[design.pdf](design.pdf) covers the project description, user personas, user stories, work division, tech stack and design mockups.
 
 ## Usability Study
 
