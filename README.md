@@ -308,6 +308,7 @@ Prompts used:
 - "Add a "View as table" under the US map that ranks every state (or county) from highest to lowest, with a Rank column, where clicking a name zooms in."
 - "Complete the README file after going through the code files"
 - "Drop the old userId_1 index before converting households in the migration, and ignore only "index not found" errors."
+- "Give a Usability summary report by combining both reports and remove the Video Links from the reports."
 
 ### Emily Huang
 
