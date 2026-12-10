@@ -83,6 +83,7 @@ We ran a usability study with three participants per team member and changed the
 
 - A new type pairing across the whole app: Playfair Display for headings and DM Sans for text.
 - The state meter's shading now comes from the color palette instead of a hard-coded color.
+- The household and utility pages now use the shared color palette and the same approve, cancel and delete buttons as the rest of the app (see [Color Palette](#color-palette)).
 
 **Code quality and security (from peer reviews)**
 
@@ -96,6 +97,21 @@ We ran a usability study with three participants per team member and changed the
 **Type:** Playfair Display for page and section titles, paired with DM Sans for body text, labels and figures. The high-contrast serif against the clean geometric sans gives clear typographic contrast: the titles read like an editorial data story, while DM Sans stays easy to read at small sizes in tables, charts and forms.
 **Signature detail:** a state's use per person is shown on dark digit wheels, like an electric meter.
 **Accessibility:** every action is a real button or link, every input has a label, messages use `role="alert"`, each page has one main heading, and a state picker beside the map does everything clicking the map does. The map and every chart have a table version, focus moves to the new page's content when you change pages, and form hints update live for screen readers.
+
+## Color Palette
+
+We kept the color palette from Project 3 and spent Project 4 making every page use it. We kept it for these reasons:
+
+- **The colors carry the app's meaning.** Amber, like a light bulb's filament, marks what is selected and where keyboard focus is, so it always means "this one". Usage maps run from light yellow to dark brown, a warm scale where darker means more electricity, and prices use a separate purple-to-blue scale, so a price map can't be mistaken for a usage map. Slate ink on a cool grey-blue background keeps text calm and readable next to the colorful maps.
+- **The usability study pointed elsewhere.** Participants described the interface as clean and visually appealing, and one praised how understandable the colors were. The color problems they did hit, telling apart two dark states and not knowing the units, came from missing labels rather than the palette, so we fixed them with a ranked table and units on the legend. Adding more hues to the map would have made it harder to read: a scale that shows order has to stay in one family of colors, from light to dark.
+- **It already meets accessibility standards.** Every text color passes WCAG AA contrast on its background (4.5:1 needed): body text 12.9:1, secondary text 5.8:1, links 7.4:1, errors 6.6:1, confirmations 6.3:1 and button text 14.7:1. The focus ring reaches 3.5:1 (3:1 needed). The ColorBrewer map scales and the Okabe-Ito chart colors are designed to stay distinguishable for color-blind readers, and amber is never used for text, where its contrast would be too low.
+- **Changing it would have cost more than it gained.** New colors would have meant re-checking contrast and color-blind safety everywhere and redrawing every legend, for a problem no user reported.
+
+What we changed instead, for the rubric's consistent palette and consistent approve and cancel colors:
+
+- The household and utility pages replaced about 45 hard-coded colors with the shared palette variables in `index.css`, so highlights such as this month's bill and your own utility now use the same amber as the rest of the app.
+- Every page uses the same three buttons: **filled ink** to approve (Save, Add, Create, Join), **outlined** to cancel or for neutral actions (Cancel, Edit, Copy), and **red text** to delete.
+- The state meter's shading comes from the palette instead of a hard-coded color, and no page hides the amber keyboard focus ring.
 
 ## Tech Stack
 
