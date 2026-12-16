@@ -26,7 +26,7 @@ function ComparisonSection({
   const { data, error, loading, reload } = useApiData(path);
   const [deletingId, setDeletingId] = useState(null);
   const items = data?.items ?? [];
-
+// suggestion for the confirm messages. a ConfirmDialog component would allow you to match it to your design instead of window.confirm
   async function handleDelete(comparison) {
     if (!window.confirm(`Delete “${comparison.name}”? This can't be undone.`))
       return;
