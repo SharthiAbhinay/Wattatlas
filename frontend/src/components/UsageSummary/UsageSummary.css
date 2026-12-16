@@ -46,14 +46,14 @@
 
 .spark path {
   fill: none;
-  stroke: #0072b2;
+  stroke: var(--chart-line);
   stroke-width: 1.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .spark circle {
-  fill: #0072b2;
+  fill: var(--chart-line);
 }
 
 .spark-empty {
