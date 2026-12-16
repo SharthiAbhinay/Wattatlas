@@ -121,6 +121,8 @@ function AuthForm({ mode, onAuth }) {
               <span className="sr-only"> password</span>
             </button>
           </div>
+          {/* I really like the live countdown of characters needed while typing in the password for the signup page.
+          never seen that before and its super helpful*/}
           {isRegister && (
             <p
               className="field-hint"
