@@ -27,6 +27,8 @@ function AuthForm({ mode, onAuth }) {
     event.preventDefault();
     setError(null);
     if (isRegister) {
+      {/* I really like the live countdown of characters needed while typing in the password for the signup page.
+        never seen that before and its super helpful*/}
       if (values.username.trim().length < 3) {
         setError("Your username needs at least 3 characters.");
         return;
