@@ -113,6 +113,7 @@ function ComparisonEditor() {
     return () => controller.abort();
   }, [id, isNew]);
 
+  // i love that the chart previews the data as states are added before saving. keepPrevious also keeps the old lines on screen while new data loads. great. 
   const preview = useApiData(
     form.states.length
       ? `/api/states/compare?states=${form.states.join(",")}`
